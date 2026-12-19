@@ -31,6 +31,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useRef, useEffect, useLayoutEffect, useState, useMemo } from 'react';
 import Button from './Components/Button';
 import { MenuItemId, DEFAULT_MENU_ITEMS, menuItemHasContent } from './Models/types';
+import { t, TranslationKey } from './i18n';
 
 interface MenuProps {
   selectedMenu: string;
@@ -43,6 +44,15 @@ const MENU_ICONS: Record<MenuItemId, LucideIcon> = {
   Clips: Clapperboard,
   Highlights: Crown,
   Settings: Settings,
+};
+
+// 菜单 id 是存储在后端/设置里的内部标识，仅显示文字经过本地化。
+const MENU_LABEL_KEYS: Record<MenuItemId, TranslationKey> = {
+  'Full Sessions': 'nav.fullSessions',
+  'Replay Buffer': 'nav.replayBuffer',
+  Clips: 'nav.clips',
+  Highlights: 'nav.highlights',
+  Settings: 'nav.settings',
 };
 
 export default function Menu({ selectedMenu, onSelectMenu }: MenuProps) {
@@ -191,7 +201,7 @@ export default function Menu({ selectedMenu, onSelectMenu }: MenuProps) {
                 >
                   <span className="flex items-center gap-2">
                     <Icon className="w-5 h-5" />
-                    {id}
+                    {t(MENU_LABEL_KEYS[id])}
                   </span>
                   <div className="ml-auto flex items-center">
                     <AnimatePresence>
@@ -220,7 +230,7 @@ export default function Menu({ selectedMenu, onSelectMenu }: MenuProps) {
                   onMouseDown={() => onSelectMenu(id)}
                 >
                   <Icon className="w-5 h-5" />
-                  {id}
+                  {t(MENU_LABEL_KEYS[id])}
                 </Button>
               );
 
@@ -250,7 +260,7 @@ export default function Menu({ selectedMenu, onSelectMenu }: MenuProps) {
       {/* OBS Loading Section */}
       {!hasLoadedObs && obsDownloadProgress !== null && obsDownloadProgress < 100 && (
         <div className="mb-4 flex flex-col items-center px-4">
-          <p className="text-center text-sm text-gray-300 mb-2">Downloading OBS</p>
+          <p className="text-center text-sm text-gray-300 mb-2">{t('nav.downloadingObs')}</p>
           <div className="w-full bg-base-200 rounded-full h-1.5">
             <div
               className="h-1.5 rounded-full bg-primary transition-all duration-300"
@@ -274,7 +284,7 @@ export default function Menu({ selectedMenu, onSelectMenu }: MenuProps) {
               className="pointer-events-none absolute inset-x-0 bottom-full mb-2 flex items-center justify-center gap-1.5 text-xs leading-none text-gray-400"
             >
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" />
-              Replay Buffer
+              {t('nav.replayBuffer')}
             </motion.div>
           )}
         </AnimatePresence>
@@ -297,12 +307,12 @@ export default function Menu({ selectedMenu, onSelectMenu }: MenuProps) {
             {appState.recording || appState.preRecording ? (
               <>
                 <OctagonX className="w-4 h-4" />
-                Stop
+                {t('nav.stop')}
               </>
             ) : (
               <>
                 <Monitor className="w-4 h-4" />
-                Record Display
+                {t('nav.recordDisplay')}
               </>
             )}
           </Button>
