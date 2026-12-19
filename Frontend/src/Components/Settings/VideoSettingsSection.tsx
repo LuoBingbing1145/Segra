@@ -13,6 +13,8 @@ import {
   usePendingRecordingSettings,
   RECORDING_SETTING_GROUPS,
 } from '../../Hooks/usePendingRecordingSettings';
+import { t } from '../../i18n';
+import { formatEncoderName } from '../../Utils/EncoderDisplay';
 
 interface VideoSettingsSectionProps {
   settings: SettingsType;
@@ -29,7 +31,9 @@ export default function VideoSettingsSection({
     if (!vendor || appState.gpuVendor === GpuVendor.Unknown || vendor === appState.gpuVendor) {
       return null;
     }
-    return appState.integratedGpuVendors?.includes(vendor) ? 'Integrated GPU' : 'Secondary GPU';
+    return appState.integratedGpuVendors?.includes(vendor)
+      ? t('settingsRecording.video.integratedGpu')
+      : t('settingsRecording.video.secondaryGpu');
   };
   const hasHdrDisplay = appState.displays.some((d) => d.isHdr);
   const [localReplayBufferDuration, setLocalReplayBufferDuration] = useState<string>(
@@ -65,41 +69,44 @@ export default function VideoSettingsSection({
   const monitorSelectionField = appState.usesScreenSharePicker ? (
     <div className="form-control w-full">
       <label className="label text-base-content px-0 !block">
-        <span className="label-text">Screen</span>
+        <span className="label-text">{t('settingsRecording.video.screen')}</span>
       </label>
       <div className="input input-bordered bg-base-200 w-full flex items-center justify-between gap-2 pr-1.5">
         <span className="truncate font-medium">
           {settings.pipeWireRestoreToken
-            ? 'Picked in screen-share dialog'
-            : 'Asks on next recording'}
+            ? t('settingsRecording.video.pickedInScreenShareDialog')
+            : t('settingsRecording.video.asksOnNextRecording')}
         </span>
         <button
           className="btn btn-sm border-base-400 bg-base-300 hover:bg-base-100 font-semibold shrink-0"
           disabled={!settings.pipeWireRestoreToken}
           onClick={() => sendMessageToBackend('ResetScreenSelection')}
         >
-          Change screen
+          {t('settingsRecording.video.changeScreen')}
         </button>
       </div>
       <div className="mt-1 px-1 text-xs opacity-70 leading-snug">
-        Used for manual recordings and the always-on replay buffer.
+        {t('settingsRecording.video.screenUsage')}
       </div>
     </div>
   ) : (
     <div className="form-control">
       <label className="label">
-        <span className="label-text text-base-content">Monitor Selection</span>
+        <span className="label-text text-base-content">
+          {t('settingsRecording.video.monitorSelection')}
+        </span>
       </label>
       <DropdownSelect
         items={[
-          { value: 'Automatic', label: 'Automatic' },
+          { value: 'Automatic', label: t('settingsRecording.video.automatic') },
           ...appState.displays.map((d, i) => {
             const hasDuplicateName = appState.displays.some(
               (other, j) => j !== i && other.deviceName === d.deviceName,
             );
+            const primaryLabel = d.isPrimary ? t('settingsRecording.video.primaryDisplay') : '';
             const label = hasDuplicateName
-              ? `${d.deviceName} (${i + 1})${d.isPrimary ? ' (Primary)' : ''}`
-              : `${d.deviceName}${d.isPrimary ? ' (Primary)' : ''}`;
+              ? `${t('settingsRecording.video.displayWithIndex', { name: d.deviceName, index: i + 1 })}${primaryLabel}`
+              : `${d.deviceName}${primaryLabel}`;
             return {
               value: d.deviceId,
               label: (
@@ -120,7 +127,7 @@ export default function VideoSettingsSection({
         }
       />
       <div className="mt-1 px-1 text-xs opacity-70 leading-snug">
-        Used for manual recordings and the always-on replay buffer.
+        {t('settingsRecording.video.screenUsage')}
       </div>
     </div>
   );
@@ -128,9 +135,11 @@ export default function VideoSettingsSection({
   return (
     <div className="p-4 bg-base-300 rounded-lg shadow-md border border-base-400">
       <div className="flex items-center gap-2 mb-4">
-        <h2 className="text-xl font-semibold">Video Settings</h2>
+        <h2 className="text-xl font-semibold">{t('settingsRecording.video.title')}</h2>
         {hasPendingChanges && (
-          <span className="text-xs text-warning">(applies to next recording)</span>
+          <span className="text-xs text-warning">
+            {t('settingsRecording.appliesToNextRecording')}
+          </span>
         )}
       </div>
 
@@ -143,7 +152,7 @@ export default function VideoSettingsSection({
             } cursor-pointer hover:bg-base-300`}
             onClick={() => handlePresetChange('low')}
           >
-            <div className="text-sm font-semibold">Low Quality</div>
+            <div className="text-sm font-semibold">{t('settingsRecording.video.preset.low')}</div>
             <div className="text-xs opacity-70 mt-1">720p • 30fps</div>
           </div>
           <div
@@ -152,7 +161,9 @@ export default function VideoSettingsSection({
             } cursor-pointer hover:bg-base-300`}
             onClick={() => handlePresetChange('standard')}
           >
-            <div className="text-sm font-semibold">Standard</div>
+            <div className="text-sm font-semibold">
+              {t('settingsRecording.video.preset.standard')}
+            </div>
             <div className="text-xs opacity-70 mt-1">1080p • 60fps</div>
           </div>
           <div
@@ -161,7 +172,7 @@ export default function VideoSettingsSection({
             } cursor-pointer hover:bg-base-300`}
             onClick={() => handlePresetChange('high')}
           >
-            <div className="text-sm font-semibold">High Quality</div>
+            <div className="text-sm font-semibold">{t('settingsRecording.video.preset.high')}</div>
             <div className="text-xs opacity-70 mt-1">
               {appState.maxDisplayHeight >= 1440 ? '1440p' : '1080p'} • 60fps
             </div>
@@ -172,8 +183,12 @@ export default function VideoSettingsSection({
             } cursor-pointer hover:bg-base-300`}
             onClick={() => handlePresetChange('custom')}
           >
-            <div className="text-sm font-semibold">Custom</div>
-            <div className="text-xs opacity-70 mt-1">Manual config</div>
+            <div className="text-sm font-semibold">
+              {t('settingsRecording.video.preset.custom')}
+            </div>
+            <div className="text-xs opacity-70 mt-1">
+              {t('settingsRecording.video.preset.customHint')}
+            </div>
           </div>
         </div>
       </div>
@@ -214,7 +229,7 @@ export default function VideoSettingsSection({
                   htmlFor="replayBufferDuration"
                   className="label text-base-content px-0 !block"
                 >
-                  <span className="label-text">Buffer Duration</span>
+                  <span className="label-text">{t('settingsRecording.video.bufferDuration')}</span>
                 </label>
                 <div className="relative w-full">
                   <input
@@ -233,7 +248,7 @@ export default function VideoSettingsSection({
                     className="input input-bordered bg-base-200 disabled:bg-base-200 disabled:input-bordered disabled:opacity-80 w-full pr-12 outline-none focus:border-base-400"
                   />
                   <span className="absolute inset-y-0 right-3 flex items-center text-sm opacity-60 pointer-events-none">
-                    sec
+                    {t('settingsRecording.video.secondsUnit')}
                   </span>
                 </div>
               </div>
@@ -244,7 +259,7 @@ export default function VideoSettingsSection({
                   htmlFor="replayBufferMaxSize"
                   className="label text-base-content px-0 !block"
                 >
-                  <span className="label-text">Buffer Maximum Size</span>
+                  <span className="label-text">{t('settingsRecording.video.bufferMaxSize')}</span>
                 </label>
                 <div className="relative w-full">
                   <input
@@ -276,10 +291,11 @@ export default function VideoSettingsSection({
                   onChange={(e) => updateSettings({ clearReplayBufferAfterSave: e.target.checked })}
                 />
                 <div>
-                  <div className="font-semibold">Clear Buffer After Saving</div>
+                  <div className="font-semibold">
+                    {t('settingsRecording.video.clearAfterSave.title')}
+                  </div>
                   <div className="text-sm opacity-70 mt-0.5">
-                    Each saved clip only contains footage since the last save. Turn off to always
-                    save the full buffer duration.
+                    {t('settingsRecording.video.clearAfterSave.description')}
                   </div>
                 </div>
               </label>
@@ -314,7 +330,9 @@ export default function VideoSettingsSection({
               {/* Resolution */}
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Resolution</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsRecording.video.resolution')}
+                  </span>
                 </label>
                 <DropdownSelect
                   items={[
@@ -335,7 +353,9 @@ export default function VideoSettingsSection({
               {/* Frame Rate */}
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Frame Rate</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsRecording.video.frameRate')}
+                  </span>
                 </label>
                 <DropdownSelect
                   items={[24, 30, 60, 120, 144].map((v) => ({
@@ -350,17 +370,29 @@ export default function VideoSettingsSection({
               {/* Rate Control */}
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Rate Control</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsRecording.video.rateControl')}
+                  </span>
                 </label>
                 <DropdownSelect
                   items={[
-                    { value: 'CBR', label: 'CBR (Constant Bitrate)' },
-                    { value: 'VBR', label: 'VBR (Variable Bitrate)' },
+                    { value: 'CBR', label: t('settingsRecording.video.rateControl.cbr') },
+                    { value: 'VBR', label: t('settingsRecording.video.rateControl.vbr') },
                     ...(settings.encoder === 'cpu'
-                      ? [{ value: 'CRF', label: 'CRF (Constant Rate Factor)' }]
+                      ? [
+                          {
+                            value: 'CRF',
+                            label: t('settingsRecording.video.rateControl.crf'),
+                          },
+                        ]
                       : []),
                     ...(settings.encoder !== 'cpu'
-                      ? [{ value: 'CQP', label: 'CQP (Constant Quantization Parameter)' }]
+                      ? [
+                          {
+                            value: 'CQP',
+                            label: t('settingsRecording.video.rateControl.cqp'),
+                          },
+                        ]
                       : []),
                   ]}
                   value={settings.rateControl}
@@ -372,7 +404,9 @@ export default function VideoSettingsSection({
               {settings.rateControl === 'CBR' && (
                 <div className="form-control">
                   <label className="label">
-                    <span className="label-text text-base-content">Bitrate</span>
+                    <span className="label-text text-base-content">
+                      {t('settingsRecording.video.bitrate')}
+                    </span>
                   </label>
                   <BitrateInput
                     value={settings.bitrate}
@@ -386,7 +420,9 @@ export default function VideoSettingsSection({
                 <>
                   <div className="form-control">
                     <label className="label">
-                      <span className="label-text text-base-content">Minimum Bitrate</span>
+                      <span className="label-text text-base-content">
+                        {t('settingsRecording.video.minBitrate')}
+                      </span>
                     </label>
                     <BitrateInput
                       value={settings.minBitrate}
@@ -400,7 +436,9 @@ export default function VideoSettingsSection({
                   </div>
                   <div className="form-control">
                     <label className="label">
-                      <span className="label-text text-base-content">Maximum Bitrate</span>
+                      <span className="label-text text-base-content">
+                        {t('settingsRecording.video.maxBitrate')}
+                      </span>
                     </label>
                     <BitrateInput
                       value={settings.maxBitrate}
@@ -419,7 +457,9 @@ export default function VideoSettingsSection({
               {settings.rateControl === 'CRF' && (
                 <div className="form-control">
                   <label className="label">
-                    <span className="label-text text-base-content">CRF Value</span>
+                    <span className="label-text text-base-content">
+                      {t('settingsRecording.video.crfValue')}
+                    </span>
                   </label>
                   <div className="relative w-full">
                     <input
@@ -447,7 +487,9 @@ export default function VideoSettingsSection({
               {settings.rateControl === 'CQP' && (
                 <div className="form-control">
                   <label className="label">
-                    <span className="label-text text-base-content">CQ Level</span>
+                    <span className="label-text text-base-content">
+                      {t('settingsRecording.video.cqLevel')}
+                    </span>
                   </label>
                   <div className="relative w-full">
                     <input
@@ -474,7 +516,9 @@ export default function VideoSettingsSection({
               {/* Encoder */}
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Video Encoder</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsRecording.video.encoder')}
+                  </span>
                 </label>
                 <DropdownSelect
                   items={[
@@ -489,7 +533,9 @@ export default function VideoSettingsSection({
               {/* Codec */}
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Codec</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsRecording.video.codec')}
+                  </span>
                 </label>
                 <DropdownSelect
                   items={appState.codecs
@@ -516,11 +562,11 @@ export default function VideoSettingsSection({
                               encoderId={codec.internalEncoderId}
                               isHardware={codec.isHardwareEncoder}
                             />
-                            {codec.friendlyName}
+                            {formatEncoderName(codec)}
                             {secondaryGpuLabel && (
                               <span
                                 className="text-xs font-normal text-base-content/50"
-                                title="Runs on a different GPU than your main one"
+                                title={t('settingsRecording.video.secondaryGpuTooltip')}
                               >
                                 {secondaryGpuLabel}
                               </span>
@@ -566,9 +612,9 @@ export default function VideoSettingsSection({
             className="checkbox checkbox-primary checkbox-sm"
           />
           <div>
-            <div className="font-semibold">Stretch 4:3 to 16:9</div>
+            <div className="font-semibold">{t('settingsRecording.video.stretch.title')}</div>
             <div className="text-sm opacity-70 mt-0.5">
-              Games running at a 4:3 resolution fill the whole video instead of getting black bars.
+              {t('settingsRecording.video.stretch.description')}
             </div>
           </div>
         </label>
@@ -583,10 +629,9 @@ export default function VideoSettingsSection({
               className="checkbox checkbox-primary checkbox-sm"
             />
             <div>
-              <div className="font-semibold">Record in HDR</div>
+              <div className="font-semibold">{t('settingsRecording.video.hdr.title')}</div>
               <div className="text-sm opacity-70 mt-0.5">
-                Keeps HDR brightness and color, but videos can look washed out on screens without
-                HDR. When off, HDR is converted to SDR.
+                {t('settingsRecording.video.hdr.description')}
               </div>
             </div>
           </label>
@@ -605,10 +650,11 @@ export default function VideoSettingsSection({
                 className="checkbox checkbox-primary checkbox-sm"
               />
               <div>
-                <div className="font-semibold">Realtime GPU Priority</div>
+                <div className="font-semibold">
+                  {t('settingsRecording.video.gpuPriority.title')}
+                </div>
                 <div className="text-sm opacity-70 mt-0.5">
-                  Keeps recordings smooth in GPU-heavy games. When off, the game gets a few more FPS
-                  but recordings can stutter.
+                  {t('settingsRecording.video.gpuPriority.description')}
                 </div>
               </div>
             </label>

@@ -10,6 +10,7 @@ import {
 import { sendMessageToBackend } from '../../Utils/MessageUtils';
 import { useAppState } from '../../Context/AppStateContext';
 import HevcExtensionWarning from '../HevcExtensionWarning';
+import { t } from '../../i18n';
 
 interface ClipSettingsSectionProps {
   settings: SettingsType;
@@ -17,26 +18,40 @@ interface ClipSettingsSectionProps {
 }
 
 // GPU quality (CQ/QP) options. Nvidia and AMD share the 0-51 scale; Intel's ICQ scale starts at 1.
+const QUALITY_LEVEL_KEYS = {
+  highest: 'settingsLibrary.clip.qualityLevel.highest',
+  high: 'settingsLibrary.clip.qualityLevel.high',
+  normal: 'settingsLibrary.clip.qualityLevel.normal',
+  low: 'settingsLibrary.clip.qualityLevel.low',
+  lowest: 'settingsLibrary.clip.qualityLevel.lowest',
+} as const;
+
+const qualityOption = (value: string, level: keyof typeof QUALITY_LEVEL_KEYS) =>
+  t('settingsLibrary.clip.qualityOption', {
+    value,
+    level: t(QUALITY_LEVEL_KEYS[level]),
+  });
+
 const GPU_QUALITY_OPTIONS = [
-  { value: '0', label: '0 (Highest Quality)' },
+  { value: '0', label: qualityOption('0', 'highest') },
   { value: '10', label: '10' },
   { value: '15', label: '15' },
-  { value: '20', label: '20 (High Quality)' },
-  { value: '23', label: '23 (Normal Quality)' },
+  { value: '20', label: qualityOption('20', 'high') },
+  { value: '23', label: qualityOption('23', 'normal') },
   { value: '26', label: '26' },
-  { value: '30', label: '30 (Low Quality)' },
+  { value: '30', label: qualityOption('30', 'low') },
   { value: '35', label: '35' },
   { value: '40', label: '40' },
   { value: '45', label: '45' },
-  { value: '51', label: '51 (Lowest Quality)' },
+  { value: '51', label: qualityOption('51', 'lowest') },
 ];
 
 const INTEL_GPU_QUALITY_OPTIONS = [
-  { value: '1', label: '1 (Highest Quality)' },
+  { value: '1', label: qualityOption('1', 'highest') },
   ...GPU_QUALITY_OPTIONS.slice(1),
 ];
 
-const DEFAULT_GPU_QUALITY_OPTIONS = [{ value: '23', label: '23 (Normal Quality)' }];
+const DEFAULT_GPU_QUALITY_OPTIONS = [{ value: '23', label: qualityOption('23', 'normal') }];
 
 export default function ClipSettingsSection({
   settings,
@@ -51,15 +66,15 @@ export default function ClipSettingsSection({
   ): Array<{ value: string; label: string }> => {
     if (encoder === 'cpu') {
       return [
-        { value: 'ultrafast', label: 'Ultrafast' },
-        { value: 'superfast', label: 'Superfast' },
-        { value: 'veryfast', label: 'Veryfast' },
-        { value: 'faster', label: 'Faster' },
-        { value: 'fast', label: 'Fast' },
-        { value: 'medium', label: 'Medium' },
-        { value: 'slow', label: 'Slow' },
-        { value: 'slower', label: 'Slower' },
-        { value: 'veryslow', label: 'Veryslow' },
+        { value: 'ultrafast', label: t('settingsLibrary.clip.preset.ultrafast') },
+        { value: 'superfast', label: t('settingsLibrary.clip.preset.superfast') },
+        { value: 'veryfast', label: t('settingsLibrary.clip.preset.veryfast') },
+        { value: 'faster', label: t('settingsLibrary.clip.preset.faster') },
+        { value: 'fast', label: t('settingsLibrary.clip.preset.fast') },
+        { value: 'medium', label: t('settingsLibrary.clip.preset.medium') },
+        { value: 'slow', label: t('settingsLibrary.clip.preset.slow') },
+        { value: 'slower', label: t('settingsLibrary.clip.preset.slower') },
+        { value: 'veryslow', label: t('settingsLibrary.clip.preset.veryslow') },
       ];
     }
 
@@ -68,32 +83,35 @@ export default function ClipSettingsSection({
         // AV1 NVENC uses different presets (p1-p7)
         if (codec === 'av1') {
           return [
-            { value: 'p1', label: 'P1 (Fastest)' },
+            { value: 'p1', label: t('settingsLibrary.clip.nvencPreset.p1') },
             { value: 'p2', label: 'P2' },
             { value: 'p3', label: 'P3' },
-            { value: 'p4', label: 'P4 (Balanced)' },
+            { value: 'p4', label: t('settingsLibrary.clip.nvencPreset.p4') },
             { value: 'p5', label: 'P5' },
             { value: 'p6', label: 'P6' },
-            { value: 'p7', label: 'P7 (Slowest/Best Quality)' },
+            { value: 'p7', label: t('settingsLibrary.clip.nvencPreset.p7') },
           ];
         }
         return [
-          { value: 'slow', label: 'Slow' },
-          { value: 'medium', label: 'Medium' },
-          { value: 'fast', label: 'Fast' },
+          { value: 'slow', label: t('settingsLibrary.clip.preset.slow') },
+          { value: 'medium', label: t('settingsLibrary.clip.preset.medium') },
+          { value: 'fast', label: t('settingsLibrary.clip.preset.fast') },
         ];
       case GpuVendor.AMD:
         return [
-          { value: 'quality', label: 'Quality' },
-          { value: 'transcoding', label: 'Transcoding (Balanced)' },
-          { value: 'lowlatency', label: 'Low Latency (Fast)' },
-          { value: 'ultralowlatency', label: 'Ultra Low Latency (Fastest)' },
+          { value: 'quality', label: t('settingsLibrary.clip.amdPreset.quality') },
+          { value: 'transcoding', label: t('settingsLibrary.clip.amdPreset.transcoding') },
+          { value: 'lowlatency', label: t('settingsLibrary.clip.amdPreset.lowLatency') },
+          {
+            value: 'ultralowlatency',
+            label: t('settingsLibrary.clip.amdPreset.ultraLowLatency'),
+          },
         ];
       case GpuVendor.Intel:
         return [
-          { value: 'fast', label: 'Fast' },
-          { value: 'medium', label: 'Medium' },
-          { value: 'slow', label: 'Slow' },
+          { value: 'fast', label: t('settingsLibrary.clip.preset.fast') },
+          { value: 'medium', label: t('settingsLibrary.clip.preset.medium') },
+          { value: 'slow', label: t('settingsLibrary.clip.preset.slow') },
         ];
       default:
         return [];
@@ -106,7 +124,7 @@ export default function ClipSettingsSection({
 
   return (
     <div className="p-4 bg-base-300 rounded-lg shadow-md border border-base-400">
-      <h2 className="text-xl font-semibold mb-4">Clip Settings</h2>
+      <h2 className="text-xl font-semibold mb-4">{t('settingsLibrary.clip.heading')}</h2>
 
       {/* Quality Preset Selector */}
       <div className="mb-4">
@@ -117,8 +135,10 @@ export default function ClipSettingsSection({
             }`}
             onClick={() => handlePresetChange('low')}
           >
-            <div className="text-sm font-semibold">Low Quality</div>
-            <div className="text-xs opacity-70 mt-1">Fast • 30fps</div>
+            <div className="text-sm font-semibold">{t('settingsLibrary.clip.card.low.title')}</div>
+            <div className="text-xs opacity-70 mt-1">
+              {t('settingsLibrary.clip.card.low.detail')}
+            </div>
           </div>
           <div
             className={`bg-base-200 p-3 rounded-lg flex flex-col items-center justify-center transition-all transition-200 border cursor-pointer hover:bg-base-300 ${
@@ -126,8 +146,12 @@ export default function ClipSettingsSection({
             }`}
             onClick={() => handlePresetChange('standard')}
           >
-            <div className="text-sm font-semibold">Standard</div>
-            <div className="text-xs opacity-70 mt-1">Balanced • 60fps</div>
+            <div className="text-sm font-semibold">
+              {t('settingsLibrary.clip.card.standard.title')}
+            </div>
+            <div className="text-xs opacity-70 mt-1">
+              {t('settingsLibrary.clip.card.standard.detail')}
+            </div>
           </div>
           <div
             className={`bg-base-200 p-3 rounded-lg flex flex-col items-center justify-center transition-all transition-200 border cursor-pointer hover:bg-base-300 ${
@@ -135,8 +159,10 @@ export default function ClipSettingsSection({
             }`}
             onClick={() => handlePresetChange('high')}
           >
-            <div className="text-sm font-semibold">High Quality</div>
-            <div className="text-xs opacity-70 mt-1">Quality • 60fps</div>
+            <div className="text-sm font-semibold">{t('settingsLibrary.clip.card.high.title')}</div>
+            <div className="text-xs opacity-70 mt-1">
+              {t('settingsLibrary.clip.card.high.detail')}
+            </div>
           </div>
           <div
             className={`bg-base-200 p-3 rounded-lg flex flex-col items-center justify-center transition-all transition-200 border cursor-pointer hover:bg-base-300 ${
@@ -144,8 +170,12 @@ export default function ClipSettingsSection({
             }`}
             onClick={() => handlePresetChange('custom')}
           >
-            <div className="text-sm font-semibold">Custom</div>
-            <div className="text-xs opacity-70 mt-1">Manual config</div>
+            <div className="text-sm font-semibold">
+              {t('settingsLibrary.clip.card.custom.title')}
+            </div>
+            <div className="text-xs opacity-70 mt-1">
+              {t('settingsLibrary.clip.card.custom.detail')}
+            </div>
           </div>
         </div>
       </div>
@@ -176,7 +206,9 @@ export default function ClipSettingsSection({
               {/* Encoder */}
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Encoder</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsLibrary.clip.encoder')}
+                  </span>
                 </label>
                 <DropdownSelect
                   items={[
@@ -220,23 +252,25 @@ export default function ClipSettingsSection({
               {settings.clipEncoder === 'cpu' ? (
                 <div className="form-control">
                   <label className="label">
-                    <span className="label-text text-base-content">Quality</span>
+                    <span className="label-text text-base-content">
+                      {t('settingsLibrary.clip.quality')}
+                    </span>
                     <span className="text-xs opacity-60">CRF</span>
                   </label>
                   <DropdownSelect
                     items={[
-                      { value: '17', label: '17 (Highest Quality)' },
+                      { value: '17', label: qualityOption('17', 'highest') },
                       { value: '18', label: '18' },
                       { value: '19', label: '19' },
-                      { value: '20', label: '20 (High Quality)' },
+                      { value: '20', label: qualityOption('20', 'high') },
                       { value: '21', label: '21' },
                       { value: '22', label: '22' },
-                      { value: '23', label: '23 (Normal Quality)' },
+                      { value: '23', label: qualityOption('23', 'normal') },
                       { value: '24', label: '24' },
                       { value: '25', label: '25' },
-                      { value: '26', label: '26 (Low Quality)' },
+                      { value: '26', label: qualityOption('26', 'low') },
                       { value: '27', label: '27' },
-                      { value: '28', label: '28 (Lowest Quality)' },
+                      { value: '28', label: qualityOption('28', 'lowest') },
                     ]}
                     value={String(settings.clipQualityCpu)}
                     onChange={(val) => updateSettings({ clipQualityCpu: Number(val) })}
@@ -245,7 +279,9 @@ export default function ClipSettingsSection({
               ) : (
                 <div className="form-control">
                   <label className="label">
-                    <span className="label-text text-base-content">Quality</span>
+                    <span className="label-text text-base-content">
+                      {t('settingsLibrary.clip.quality')}
+                    </span>
                     <span className="text-xs opacity-60">
                       {appState.gpuVendor === GpuVendor.AMD
                         ? 'QP'
@@ -272,7 +308,9 @@ export default function ClipSettingsSection({
               {/* Codec */}
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Codec</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsLibrary.clip.codec')}
+                  </span>
                 </label>
                 <DropdownSelect
                   items={[
@@ -314,11 +352,13 @@ export default function ClipSettingsSection({
               {/* FPS */}
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Frame Rate</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsLibrary.clip.frameRate')}
+                  </span>
                 </label>
                 <DropdownSelect
                   items={[
-                    { value: '0', label: 'Original FPS' },
+                    { value: '0', label: t('settingsLibrary.clip.frameRate.original') },
                     { value: '24', label: '24 FPS' },
                     { value: '30', label: '30 FPS' },
                     { value: '60', label: '60 FPS' },
@@ -333,15 +373,17 @@ export default function ClipSettingsSection({
               {/* Audio Quality */}
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Audio Quality</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsLibrary.clip.audioQuality')}
+                  </span>
                 </label>
                 <DropdownSelect
                   items={[
-                    { value: '96k', label: '96 kbps (Low)' },
-                    { value: '128k', label: '128 kbps (Medium)' },
-                    { value: '192k', label: '192 kbps (High)' },
-                    { value: '256k', label: '256 kbps (Very High)' },
-                    { value: '320k', label: '320 kbps (Insane)' },
+                    { value: '96k', label: t('settingsLibrary.clip.audioBitrate.96k') },
+                    { value: '128k', label: t('settingsLibrary.clip.audioBitrate.128k') },
+                    { value: '192k', label: t('settingsLibrary.clip.audioBitrate.192k') },
+                    { value: '256k', label: t('settingsLibrary.clip.audioBitrate.256k') },
+                    { value: '320k', label: t('settingsLibrary.clip.audioBitrate.320k') },
                   ]}
                   value={settings.clipAudioQuality}
                   onChange={(val) =>
@@ -355,7 +397,9 @@ export default function ClipSettingsSection({
               {/* Preset */}
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Preset</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsLibrary.clip.preset')}
+                  </span>
                 </label>
                 <DropdownSelect
                   items={getAvailablePresets(
@@ -385,9 +429,11 @@ export default function ClipSettingsSection({
             className="checkbox checkbox-primary checkbox-sm"
           />
           <div>
-            <div className="font-semibold">Keep Audio Tracks Separated</div>
+            <div className="font-semibold">
+              {t('settingsLibrary.clip.keepAudioTracksSeparated')}
+            </div>
             <div className="text-sm opacity-70 mt-0.5">
-              Clips keep each audio source on its own track instead of only the full mix.
+              {t('settingsLibrary.clip.keepAudioTracksSeparated.description')}
             </div>
           </div>
         </label>

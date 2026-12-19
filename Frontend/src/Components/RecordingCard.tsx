@@ -17,6 +17,7 @@ import { useAppState } from '../Context/AppStateContext';
 import { sendMessageToBackend } from '../Utils/MessageUtils';
 import Button from './Button';
 import DropdownSelect from './DropdownSelect';
+import { t } from '../i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -54,10 +55,10 @@ const RecordingCard: React.FC<RecordingCardProps> = ({ recording, preRecording }
   const isDisplayCapture = !!recording && captureMode === 'display';
   const captureTooltip =
     captureMode === 'game'
-      ? 'Game capture (using game hook)'
+      ? t('cards.recording.captureGame')
       : captureMode === 'window'
-        ? 'Window capture (game hook unavailable)'
-        : 'Display capture (not using game hook)';
+        ? t('cards.recording.captureWindow')
+        : t('cards.recording.captureDisplay');
   const captureTooltipColor = captureMode === 'game' ? 'tooltip-success' : 'tooltip-warning';
   const CaptureIcon =
     captureMode === 'game' ? Gamepad2 : captureMode === 'window' ? AppWindow : Monitor;
@@ -83,11 +84,16 @@ const RecordingCard: React.FC<RecordingCardProps> = ({ recording, preRecording }
     const hasDuplicateName = state.displays.some(
       (other, j) => j !== displayIndex && other.deviceName === d.deviceName,
     );
+    const primaryTag = d.isPrimary ? t('cards.recording.monitorPrimaryTag') : '';
     return {
       value: d.deviceId,
       label: hasDuplicateName
-        ? `${d.deviceName} (${displayIndex + 1})${d.isPrimary ? ' (Primary)' : ''}`
-        : `${d.deviceName}${d.isPrimary ? ' (Primary)' : ''}`,
+        ? t('cards.recording.monitorLabelDuplicate', {
+            name: d.deviceName,
+            index: displayIndex + 1,
+            primary: primaryTag,
+          })
+        : t('cards.recording.monitorLabel', { name: d.deviceName, primary: primaryTag }),
     };
   });
 
@@ -277,7 +283,7 @@ const RecordingCard: React.FC<RecordingCardProps> = ({ recording, preRecording }
               className={`w-3 h-3 shrink-0 mb-0.5 rounded-full mr-1.5 ${preRecording ? 'bg-orange-500' : 'bg-red-500'}`}
             ></span>
             <span className="text-gray-200 text-sm font-medium">
-              {preRecording ? preRecording.status : 'Recording'}
+              {preRecording ? preRecording.status : t('cards.recording.recording')}
             </span>
             {!preRecording && (
               <div
@@ -343,7 +349,7 @@ const RecordingCard: React.FC<RecordingCardProps> = ({ recording, preRecording }
                       }}
                     >
                       <Ban size={20} />
-                      <span>Add to Block List</span>
+                      <span>{t('cards.recording.addToBlockList')}</span>
                     </Button>
                   </li>
                 </ul>

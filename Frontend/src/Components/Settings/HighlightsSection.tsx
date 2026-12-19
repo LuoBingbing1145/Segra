@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Settings as SettingsType } from '../../Models/types';
+import { t } from '../../i18n';
 
 interface HighlightsSectionProps {
   settings: SettingsType;
@@ -30,7 +31,7 @@ export default function HighlightsSection({ settings, updateSettings }: Highligh
       id="highlight-settings"
       className="p-4 bg-base-300 rounded-lg shadow-md border border-base-400 scroll-mt-5"
     >
-      <h2 className="text-xl font-semibold mb-4">Highlights</h2>
+      <h2 className="text-xl font-semibold mb-4">{t('settingsLibrary.highlights.title')}</h2>
       <div className="space-y-3">
         <label className="flex items-center gap-3 cursor-pointer p-3 bg-base-200 rounded-lg border border-base-400">
           <input
@@ -41,10 +42,9 @@ export default function HighlightsSection({ settings, updateSettings }: Highligh
             className="checkbox checkbox-primary checkbox-sm"
           />
           <div>
-            <div className="font-semibold">Enable Highlights</div>
+            <div className="font-semibold">{t('settingsLibrary.highlights.enable')}</div>
             <div className="text-sm opacity-70 mt-0.5">
-              Adds Create Highlight to full sessions, which joins your kills and goals into one
-              video.
+              {t('settingsLibrary.highlights.enable.description')}
             </div>
           </div>
         </label>
@@ -60,9 +60,9 @@ export default function HighlightsSection({ settings, updateSettings }: Highligh
             disabled={!settings.enableAi}
           />
           <div>
-            <div className="font-semibold">Auto-Generate Highlights After Recording</div>
+            <div className="font-semibold">{t('settingsLibrary.highlights.autoGenerate')}</div>
             <div className="text-sm opacity-70 mt-0.5">
-              Creates the highlight automatically when a recording with kills or goals ends.
+              {t('settingsLibrary.highlights.autoGenerate.description')}
             </div>
           </div>
         </label>
@@ -74,7 +74,7 @@ export default function HighlightsSection({ settings, updateSettings }: Highligh
                 htmlFor="highlightPaddingBefore"
                 className="label text-base-content px-0 !block"
               >
-                <span className="label-text">Before Highlight</span>
+                <span className="label-text">{t('settingsLibrary.highlights.before')}</span>
               </label>
               <div className="relative w-full">
                 <input
@@ -96,7 +96,7 @@ export default function HighlightsSection({ settings, updateSettings }: Highligh
                   className="input input-bordered bg-base-200 w-full pr-12 outline-none focus:border-base-400"
                 />
                 <span className="absolute inset-y-0 right-3 flex items-center text-sm opacity-60 pointer-events-none">
-                  sec
+                  {t('settingsLibrary.highlights.seconds')}
                 </span>
               </div>
             </div>
@@ -106,7 +106,7 @@ export default function HighlightsSection({ settings, updateSettings }: Highligh
                 htmlFor="highlightPaddingAfter"
                 className="label text-base-content px-0 !block"
               >
-                <span className="label-text">After Highlight</span>
+                <span className="label-text">{t('settingsLibrary.highlights.after')}</span>
               </label>
               <div className="relative w-full">
                 <input
@@ -124,7 +124,7 @@ export default function HighlightsSection({ settings, updateSettings }: Highligh
                   className="input input-bordered bg-base-200 w-full pr-12 outline-none focus:border-base-400"
                 />
                 <span className="absolute inset-y-0 right-3 flex items-center text-sm opacity-60 pointer-events-none">
-                  sec
+                  {t('settingsLibrary.highlights.seconds')}
                 </span>
               </div>
             </div>

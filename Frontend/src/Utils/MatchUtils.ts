@@ -1,4 +1,5 @@
 import type { Match, MatchResult } from '../Models/types';
+import { t, TranslationKey } from '../i18n';
 
 // Files are named after the map or character, in a folder per game
 const MAP_IMAGES = import.meta.glob<string>('../assets/maps/*/*.webp', {
@@ -82,11 +83,19 @@ export function formatMatchStat(match: Match): string {
   return formatMatchScore(match) || formatMatchKda(match);
 }
 
-// "2W 1L" for a list of matches, leaving out results that never happened
+// "2 胜 1 负" for a list of matches, leaving out results that never happened
+const MATCH_RECORD_LABEL_KEYS: Record<MatchResult, TranslationKey> = {
+  Win: 'misc.matchRecord.win',
+  Loss: 'misc.matchRecord.loss',
+  Draw: 'misc.matchRecord.draw',
+};
+
 export function getMatchRecord(matches: Match[]): { result: MatchResult; text: string }[] {
-  const letters: Record<MatchResult, string> = { Win: 'W', Loss: 'L', Draw: 'D' };
   return (['Win', 'Loss', 'Draw'] as const)
     .map((result) => ({ result, count: matches.filter((m) => m.result === result).length }))
     .filter(({ count }) => count > 0)
-    .map(({ result, count }) => ({ result, text: `${count}${letters[result]}` }));
+    .map(({ result, count }) => ({
+      result,
+      text: t(MATCH_RECORD_LABEL_KEYS[result], { count }),
+    }));
 }

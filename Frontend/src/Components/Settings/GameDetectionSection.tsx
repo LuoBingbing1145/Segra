@@ -18,6 +18,8 @@ import DropdownSelect from '../DropdownSelect';
 import RangeSlider from '../RangeSlider';
 import BitrateInput from './BitrateInput';
 import { useDeleteConfirmation } from '../../Hooks/useDeleteConfirmation';
+import { t, TranslationKey } from '../../i18n';
+import { formatEncoderName } from '../../Utils/EncoderDisplay';
 
 // Square game icon from the CDN, with a graceful fallback when there's no icon (custom games)
 // or the image fails to load.
@@ -66,30 +68,42 @@ const presetSummary = (preset: VideoQualityPreset, maxDisplayHeight: number) =>
     low: '720p • 30fps',
     standard: '1080p • 60fps',
     high: `${maxDisplayHeight >= 1440 ? '1440p' : '1080p'} • 60fps`,
-    custom: 'Manual config',
+    custom: t('settingsGames.preset.manualConfig'),
   })[preset];
 
 // Darkens like the inputs and dropdowns on hover (globals.css)
 const OPTION_HOVER = 'hover:bg-[color-mix(in_oklab,var(--color-base-300),#000_7%)]';
 
 const RECORD_OPTIONS: { label: string; description: string; value: boolean | null }[] = [
-  { label: 'Auto', description: 'Follows Auto-Record Games', value: null },
-  { label: 'Always', description: 'Even when Auto-Record is off', value: true },
-  { label: 'Never', description: 'Only when started manually', value: false },
+  {
+    label: t('settingsGames.record.auto'),
+    description: t('settingsGames.record.autoDesc'),
+    value: null,
+  },
+  {
+    label: t('settingsGames.record.always'),
+    description: t('settingsGames.record.alwaysDesc'),
+    value: true,
+  },
+  {
+    label: t('settingsGames.record.never'),
+    description: t('settingsGames.record.neverDesc'),
+    value: false,
+  },
 ];
 
-const RECORDING_MODE_LABEL: Record<RecordingMode, string> = {
-  Hybrid: 'Hybrid',
-  Session: 'Session',
-  Buffer: 'Replay Buffer',
+const RECORDING_MODE_LABEL_KEYS: Record<RecordingMode, TranslationKey> = {
+  Hybrid: 'settingsGames.mode.hybrid',
+  Session: 'settingsGames.mode.session',
+  Buffer: 'settingsGames.mode.buffer',
 };
 
-const DEFAULT_SUMMARY = 'Default settings';
+const DEFAULT_SUMMARY = t('settingsGames.overrides.default');
 
 // Short line listing what a game overrides, shown on its card
 function overridesSummary(g: GameSetting, maxDisplayHeight: number): string {
-  if (g.record === false) return 'Not recorded';
-  const parts: string[] = g.record === true ? ['Always'] : [];
+  if (g.record === false) return t('settingsGames.overrides.notRecorded');
+  const parts: string[] = g.record === true ? [t('settingsGames.record.always')] : [];
   const q = g.qualityOverride;
   if (q) {
     parts.push(
@@ -99,7 +113,7 @@ function overridesSummary(g: GameSetting, maxDisplayHeight: number): string {
     );
   }
   if (g.recordingModeOverride)
-    parts.push(RECORDING_MODE_LABEL[g.recordingModeOverride.recordingMode]);
+    parts.push(t(RECORDING_MODE_LABEL_KEYS[g.recordingModeOverride.recordingMode]));
   const others = [
     g.discardSessionsWithoutBookmarksOverride,
     g.enableHdrOverride,
@@ -108,7 +122,9 @@ function overridesSummary(g: GameSetting, maxDisplayHeight: number): string {
   ].filter((o) => o != null).length;
   if (others > 0)
     parts.push(
-      parts.length > 0 ? `+${others} more` : others === 1 ? '1 override' : `${others} overrides`,
+      parts.length > 0
+        ? t('settingsGames.overrides.more', { count: others })
+        : t('settingsGames.overrides.count', { count: others }),
     );
   return parts.length > 0 ? parts.join(' • ') : DEFAULT_SUMMARY;
 }
@@ -152,7 +168,7 @@ function GameCard({
       )}
       <button
         type="button"
-        aria-label={`Remove ${game.name}`}
+        aria-label={t('settingsGames.gameCard.removeAria', { name: game.name })}
         onClick={(e) => {
           e.stopPropagation();
           onRemove();
@@ -387,9 +403,9 @@ export default function GameDetectionSection() {
 
   const removeGame = (name: string) => {
     confirmDelete({
-      title: 'Remove game settings?',
-      description: `Remove ${name} and all of its recording overrides? Existing recordings will not be deleted.`,
-      confirmText: 'Remove',
+      title: t('settingsGames.detection.removeConfirmTitle'),
+      description: t('settingsGames.detection.removeConfirmDesc', { name }),
+      confirmText: t('settingsGames.detection.removeConfirmAction'),
       onConfirm: () => {
         updateSettings({ games: games.filter((g) => g.name !== name) });
         if (selectedName === name) setSelectedName(null);
@@ -399,11 +415,8 @@ export default function GameDetectionSection() {
 
   return (
     <div className="p-4 bg-base-300 rounded-lg shadow-md border border-base-400">
-      <h2 className="text-xl font-semibold mb-2">Game Recording &amp; Overrides</h2>
-      <p className="text-sm opacity-70 mb-4">
-        Games you record show up here automatically. Pick one to change its recording settings or
-        whether it gets recorded. Add a game below only if Segra doesn&apos;t record it on its own.
-      </p>
+      <h2 className="text-xl font-semibold mb-2">{t('settingsGames.detection.title')}</h2>
+      <p className="text-sm opacity-70 mb-4">{t('settingsGames.detection.description')}</p>
 
       {/* Global auto-record toggle */}
       <label className="flex items-center gap-3 cursor-pointer p-3 bg-base-200 rounded-lg border border-base-400 mb-5">
@@ -414,10 +427,9 @@ export default function GameDetectionSection() {
           onChange={(e) => updateSettings({ autoRecordGames: e.target.checked })}
         />
         <div>
-          <div className="font-semibold">Auto-Record Games</div>
+          <div className="font-semibold">{t('settingsGames.detection.autoRecord')}</div>
           <div className="text-sm opacity-70 mt-0.5">
-            Automatically start recording when a game launches. Games set to Always and manual
-            recordings are unaffected.
+            {t('settingsGames.detection.autoRecordDesc')}
           </div>
         </div>
       </label>
@@ -425,7 +437,9 @@ export default function GameDetectionSection() {
       {/* Add game search */}
       <div className="mb-5 relative" ref={searchRef}>
         <label className="label">
-          <span className="label-text text-base-content font-semibold">Add a Game</span>
+          <span className="label-text text-base-content font-semibold">
+            {t('settingsGames.detection.addGame')}
+          </span>
         </label>
         <div className="flex gap-2">
           <div className="relative flex-1">
@@ -435,7 +449,7 @@ export default function GameDetectionSection() {
             <input
               type="text"
               className="input input-bordered w-full pl-10 bg-base-200"
-              placeholder="Search for a game to record..."
+              placeholder={t('settingsGames.detection.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -452,7 +466,7 @@ export default function GameDetectionSection() {
             }}
           >
             <Plus size={18} />
-            Add Custom Game
+            {t('settingsGames.detection.addCustom')}
           </Button>
         </div>
 
@@ -471,7 +485,7 @@ export default function GameDetectionSection() {
 
             {filteredGames.length === 0 && (
               <div className="px-3 pt-3 pb-1 text-xs opacity-70">
-                No matching game in the catalog.
+                {t('settingsGames.detection.noCatalogMatch')}
               </div>
             )}
 
@@ -486,7 +500,7 @@ export default function GameDetectionSection() {
               <div className="w-8 h-8 rounded-md bg-base-300 flex items-center justify-center flex-shrink-0">
                 <Plus size={18} />
               </div>
-              <div className="font-medium truncate">Add a custom game</div>
+              <div className="font-medium truncate">{t('settingsGames.detection.addCustom')}</div>
             </div>
           </div>
         )}
@@ -494,7 +508,7 @@ export default function GameDetectionSection() {
 
       {games.length === 0 ? (
         <div className="bg-base-200 rounded-lg border border-base-400 text-center text-base-content/60 py-10">
-          No games yet. Games you record show up here, or search for one above.
+          {t('settingsGames.detection.empty')}
         </div>
       ) : (
         <>
@@ -595,7 +609,9 @@ function GamePanel({
           <div className="font-semibold text-lg truncate">{game.name}</div>
           {game.paths.length > 0 && (
             <div className="text-xs opacity-70 truncate">
-              {game.paths.length === 1 ? game.paths[0] : `${game.paths.length} executables`}
+              {game.paths.length === 1
+                ? game.paths[0]
+                : t('settingsGames.panel.executables', { count: game.paths.length })}
             </div>
           )}
         </div>
@@ -603,14 +619,17 @@ function GamePanel({
 
       {/* When this game is recorded automatically */}
       <div className="bg-base-200 rounded-lg border border-base-400 p-4">
-        <div className="font-semibold">Automatic Recording</div>
+        <div className="font-semibold">{t('settingsGames.panel.automaticRecording')}</div>
         <div className="text-xs opacity-70 mt-0.5">
-          Whether Segra starts recording when this game launches. Auto-Record Games is currently{' '}
-          {settings.autoRecordGames ? 'on' : 'off'}.
+          {t('settingsGames.panel.autoDesc', {
+            status: settings.autoRecordGames
+              ? t('settingsGames.panel.statusOn')
+              : t('settingsGames.panel.statusOff'),
+          })}
         </div>
         <div
           role="radiogroup"
-          aria-label="Automatic Recording"
+          aria-label={t('settingsGames.panel.automaticRecording')}
           className="grid grid-cols-3 gap-3 mt-4"
         >
           {RECORD_OPTIONS.map((o) => (
@@ -633,8 +652,8 @@ function GamePanel({
 
       {/* Recording quality override */}
       <OverrideSection
-        title="Recording Quality"
-        description="Override resolution, frame rate and bitrate for this game."
+        title={t('settingsGames.panel.recordingQuality')}
+        description={t('settingsGames.panel.recordingQualityDesc')}
         enabled={q != null}
         onToggle={(enabled) => (enabled ? enableQuality() : onUpdate({ qualityOverride: null }))}
       >
@@ -650,8 +669,8 @@ function GamePanel({
 
       {/* Recording mode override */}
       <OverrideSection
-        title="Recording Mode"
-        description="Override whether this game records a full session, a replay buffer, or both."
+        title={t('settingsGames.panel.recordingMode')}
+        description={t('settingsGames.panel.recordingModeDesc')}
         enabled={mode != null}
         onToggle={(enabled) => (enabled ? enableMode() : onUpdate({ recordingModeOverride: null }))}
       >
@@ -666,7 +685,7 @@ function GamePanel({
                     mode.recordingMode === m ? 'border-primary' : 'border-base-400'
                   }`}
                 >
-                  {RECORDING_MODE_LABEL[m]}
+                  {t(RECORDING_MODE_LABEL_KEYS[m])}
                 </button>
               ))}
             </div>
@@ -675,7 +694,7 @@ function GamePanel({
               <div className="grid grid-cols-2 gap-4">
                 <div className="form-control">
                   <label className="label text-base-content px-0 !block">
-                    <span className="label-text">Buffer Duration</span>
+                    <span className="label-text">{t('settingsGames.panel.bufferDuration')}</span>
                   </label>
                   <div className="relative w-full">
                     <input
@@ -694,13 +713,13 @@ function GamePanel({
                       className="input input-bordered bg-base-300 w-full pr-12 outline-none focus:border-base-400"
                     />
                     <span className="absolute inset-y-0 right-3 flex items-center text-sm opacity-60 pointer-events-none">
-                      sec
+                      {t('settingsGames.unit.seconds')}
                     </span>
                   </div>
                 </div>
                 <div className="form-control">
                   <label className="label text-base-content px-0 !block">
-                    <span className="label-text">Buffer Maximum Size</span>
+                    <span className="label-text">{t('settingsGames.panel.bufferMaxSize')}</span>
                   </label>
                   <div className="relative w-full">
                     <input
@@ -731,8 +750,8 @@ function GamePanel({
 
       {/* Discard sessions without bookmarks override */}
       <OverrideSection
-        title="Discard Sessions Without Bookmarks"
-        description="Override whether sessions of this game are discarded when they have no manual bookmarks."
+        title={t('settingsGames.panel.discardTitle')}
+        description={t('settingsGames.panel.discardDesc')}
         enabled={game.discardSessionsWithoutBookmarksOverride != null}
         onToggle={(enabled) =>
           onUpdate({
@@ -751,14 +770,14 @@ function GamePanel({
               onUpdate({ discardSessionsWithoutBookmarksOverride: e.target.checked })
             }
           />
-          <span>Discard Session Recordings Without Manual Bookmarks</span>
+          <span>{t('settingsGames.panel.discardCheckbox')}</span>
         </label>
       </OverrideSection>
 
       {/* HDR recording override */}
       <OverrideSection
-        title="HDR Recording"
-        description="Override whether HDR recording is enabled for this game (e.g. disable it for games where HDR injection tools break capture)."
+        title={t('settingsGames.panel.hdrTitle')}
+        description={t('settingsGames.panel.hdrDesc')}
         enabled={game.enableHdrOverride != null}
         onToggle={(enabled) => onUpdate({ enableHdrOverride: enabled ? settings.enableHdr : null })}
       >
@@ -769,14 +788,14 @@ function GamePanel({
             checked={game.enableHdrOverride ?? false}
             onChange={(e) => onUpdate({ enableHdrOverride: e.target.checked })}
           />
-          <span>Record in HDR when the display supports it</span>
+          <span>{t('settingsGames.panel.hdrCheckbox')}</span>
         </label>
       </OverrideSection>
 
       {/* Recording volume override */}
       <OverrideSection
-        title="Recording Volume"
-        description="Override the captured game/system audio volume for this game, without changing your own in-game or Windows volume."
+        title={t('settingsGames.panel.volumeTitle')}
+        description={t('settingsGames.panel.volumeDesc')}
         enabled={game.volumeOverride != null}
         onToggle={(enabled) => onUpdate({ volumeOverride: enabled ? 1.0 : null })}
       >
@@ -808,8 +827,8 @@ function GamePanel({
 
       {/* Highlight padding override */}
       <OverrideSection
-        title="Highlight Padding"
-        description="Override how many seconds are kept before and after each highlight moment in this game."
+        title={t('settingsGames.panel.paddingTitle')}
+        description={t('settingsGames.panel.paddingDesc')}
         enabled={padding != null}
         onToggle={(enabled) =>
           onUpdate({
@@ -826,7 +845,7 @@ function GamePanel({
           <div className="grid grid-cols-2 gap-4">
             <div className="form-control w-full">
               <label className="label text-base-content px-0 !block">
-                <span className="label-text">Before Highlight</span>
+                <span className="label-text">{t('settingsGames.panel.paddingBefore')}</span>
               </label>
               <div className="relative w-full">
                 <input
@@ -846,13 +865,13 @@ function GamePanel({
                   className="input input-bordered bg-base-300 w-full pr-12 outline-none focus:border-base-400"
                 />
                 <span className="absolute inset-y-0 right-3 flex items-center text-sm opacity-60 pointer-events-none">
-                  sec
+                  {t('settingsGames.unit.seconds')}
                 </span>
               </div>
             </div>
             <div className="form-control w-full">
               <label className="label text-base-content px-0 !block">
-                <span className="label-text">After Highlight</span>
+                <span className="label-text">{t('settingsGames.panel.paddingAfter')}</span>
               </label>
               <div className="relative w-full">
                 <input
@@ -872,7 +891,7 @@ function GamePanel({
                   className="input input-bordered bg-base-300 w-full pr-12 outline-none focus:border-base-400"
                 />
                 <span className="absolute inset-y-0 right-3 flex items-center text-sm opacity-60 pointer-events-none">
-                  sec
+                  {t('settingsGames.unit.seconds')}
                 </span>
               </div>
             </div>
@@ -903,10 +922,10 @@ function QualityOverrideEditor({
   onChange: (patch: Partial<GameQualityOverride>) => void;
 }) {
   const presets: { id: VideoQualityPreset; label: string }[] = [
-    { id: 'low', label: 'Low Quality' },
-    { id: 'standard', label: 'Standard' },
-    { id: 'high', label: 'High Quality' },
-    { id: 'custom', label: 'Custom' },
+    { id: 'low', label: t('settingsGames.quality.presetLow') },
+    { id: 'standard', label: t('settingsGames.quality.presetStandard') },
+    { id: 'high', label: t('settingsGames.quality.presetHigh') },
+    { id: 'custom', label: t('settingsGames.quality.presetCustom') },
   ];
 
   return (
@@ -931,7 +950,9 @@ function QualityOverrideEditor({
           {/* Resolution */}
           <div className="form-control">
             <label className="label">
-              <span className="label-text text-base-content">Resolution</span>
+              <span className="label-text text-base-content">
+                {t('settingsGames.quality.resolution')}
+              </span>
             </label>
             <DropdownSelect
               buttonClassName={OVERRIDE_DROPDOWN_CLASS}
@@ -949,7 +970,9 @@ function QualityOverrideEditor({
           {/* Frame rate */}
           <div className="form-control">
             <label className="label">
-              <span className="label-text text-base-content">Frame Rate</span>
+              <span className="label-text text-base-content">
+                {t('settingsGames.quality.frameRate')}
+              </span>
             </label>
             <DropdownSelect
               buttonClassName={OVERRIDE_DROPDOWN_CLASS}
@@ -965,16 +988,18 @@ function QualityOverrideEditor({
           {/* Rate control */}
           <div className="form-control">
             <label className="label">
-              <span className="label-text text-base-content">Rate Control</span>
+              <span className="label-text text-base-content">
+                {t('settingsGames.quality.rateControl')}
+              </span>
             </label>
             <DropdownSelect
               buttonClassName={OVERRIDE_DROPDOWN_CLASS}
               items={[
-                { value: 'CBR', label: 'CBR (Constant Bitrate)' },
-                { value: 'VBR', label: 'VBR (Variable Bitrate)' },
+                { value: 'CBR', label: t('settingsGames.quality.rateControlCbr') },
+                { value: 'VBR', label: t('settingsGames.quality.rateControlVbr') },
                 ...(value.encoder === 'cpu'
-                  ? [{ value: 'CRF', label: 'CRF (Constant Rate Factor)' }]
-                  : [{ value: 'CQP', label: 'CQP (Constant Quantization Parameter)' }]),
+                  ? [{ value: 'CRF', label: t('settingsGames.quality.rateControlCrf') }]
+                  : [{ value: 'CQP', label: t('settingsGames.quality.rateControlCqp') }]),
               ]}
               value={value.rateControl}
               onChange={(val) => onChange({ rateControl: val })}
@@ -985,7 +1010,9 @@ function QualityOverrideEditor({
           {value.rateControl === 'CBR' && (
             <div className="form-control">
               <label className="label">
-                <span className="label-text text-base-content">Bitrate</span>
+                <span className="label-text text-base-content">
+                  {t('settingsGames.quality.bitrate')}
+                </span>
               </label>
               <BitrateInput
                 value={value.bitrate}
@@ -1000,7 +1027,9 @@ function QualityOverrideEditor({
             <>
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Minimum Bitrate</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsGames.quality.minBitrate')}
+                  </span>
                 </label>
                 <BitrateInput
                   value={value.minBitrate}
@@ -1012,7 +1041,9 @@ function QualityOverrideEditor({
               </div>
               <div className="form-control">
                 <label className="label">
-                  <span className="label-text text-base-content">Maximum Bitrate</span>
+                  <span className="label-text text-base-content">
+                    {t('settingsGames.quality.maxBitrate')}
+                  </span>
                 </label>
                 <BitrateInput
                   value={value.maxBitrate}
@@ -1029,7 +1060,9 @@ function QualityOverrideEditor({
           {value.rateControl === 'CRF' && (
             <div className="form-control">
               <label className="label">
-                <span className="label-text text-base-content">CRF Value</span>
+                <span className="label-text text-base-content">
+                  {t('settingsGames.quality.crfValue')}
+                </span>
               </label>
               <div className="relative w-full">
                 <input
@@ -1055,7 +1088,9 @@ function QualityOverrideEditor({
           {value.rateControl === 'CQP' && (
             <div className="form-control">
               <label className="label">
-                <span className="label-text text-base-content">CQ Level</span>
+                <span className="label-text text-base-content">
+                  {t('settingsGames.quality.cqLevel')}
+                </span>
               </label>
               <div className="relative w-full">
                 <input
@@ -1080,7 +1115,9 @@ function QualityOverrideEditor({
           {/* Encoder */}
           <div className="form-control">
             <label className="label">
-              <span className="label-text text-base-content">Video Encoder</span>
+              <span className="label-text text-base-content">
+                {t('settingsGames.quality.videoEncoder')}
+              </span>
             </label>
             <DropdownSelect
               buttonClassName={OVERRIDE_DROPDOWN_CLASS}
@@ -1109,7 +1146,9 @@ function QualityOverrideEditor({
           {/* Codec */}
           <div className="form-control">
             <label className="label">
-              <span className="label-text text-base-content">Codec</span>
+              <span className="label-text text-base-content">
+                {t('settingsGames.quality.codec')}
+              </span>
             </label>
             <DropdownSelect
               buttonClassName={OVERRIDE_DROPDOWN_CLASS}
@@ -1119,7 +1158,7 @@ function QualityOverrideEditor({
                 )
                 .map((codec) => ({
                   value: codec.internalEncoderId,
-                  label: codec.friendlyName,
+                  label: formatEncoderName(codec),
                 }))}
               value={
                 codecs.find((c) => c.internalEncoderId === value.codec?.internalEncoderId)

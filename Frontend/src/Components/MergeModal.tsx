@@ -5,6 +5,7 @@ import { Content, ContentType } from '../Models/types';
 import { useAppState } from '../Context/AppStateContext';
 import { contentTypeToFolderName } from '../Utils/FileUtils';
 import Button from './Button';
+import { t, TranslationKey } from '../i18n';
 
 interface MergeModalProps {
   items: Content[];
@@ -13,11 +14,11 @@ interface MergeModalProps {
   onClose: () => void;
 }
 
-const NOUNS: Record<ContentType, string> = {
-  Session: 'sessions',
-  Buffer: 'replay buffers',
-  Clip: 'clips',
-  Highlight: 'highlights',
+const NOUN_KEYS: Record<ContentType, TranslationKey> = {
+  Session: 'cards.merge.nounSession',
+  Buffer: 'cards.merge.nounBuffer',
+  Clip: 'cards.merge.nounClip',
+  Highlight: 'cards.merge.nounHighlight',
 };
 
 // Durations arrive as "hh:mm:ss.fffffff"
@@ -64,19 +65,19 @@ export default function MergeModal({ items, slow, onMerge, onClose }: MergeModal
       <div className="modal-body">
         <div className="flex items-center justify-between gap-4 mb-1">
           <h3 className="font-bold text-2xl">
-            Merge {items.length} {NOUNS[type]}
+            {t('cards.merge.title', { count: items.length, noun: t(NOUN_KEYS[type]) })}
           </h3>
           <Button variant="ghost" size="sm" icon onClick={onClose}>
             ✕
           </Button>
         </div>
         <p className="text-sm text-gray-400 mb-4">
-          Drag to change the order.{' '}
+          {t('cards.merge.dragToReorder')}
           {type === 'Session'
-            ? 'The result is saved as a new session and keeps all bookmarks.'
+            ? t('cards.merge.sessionNote')
             : slow
-              ? 'Their video settings differ, so they are re-encoded into a new clip. This takes a while.'
-              : 'The merged video is saved as a new clip.'}
+              ? t('cards.merge.slowNote')
+              : t('cards.merge.normalNote')}
         </p>
         <Reorder.Group
           ref={listRef}
@@ -104,7 +105,7 @@ export default function MergeModal({ items, slow, onMerge, onClose }: MergeModal
               <div className="min-w-0 flex-1">
                 <div className="truncate text-gray-200">{item.title || item.game}</div>
                 <div className="truncate text-xs text-gray-400">
-                  {new Date(item.createdAt).toLocaleString(undefined, {
+                  {new Date(item.createdAt).toLocaleString('zh-CN', {
                     dateStyle: 'medium',
                     timeStyle: 'short',
                   })}
@@ -120,11 +121,11 @@ export default function MergeModal({ items, slow, onMerge, onClose }: MergeModal
       </div>
       <div className="modal-action mt-6 flex items-center justify-between">
         <span className="text-sm text-gray-400 tabular-nums">
-          Total length {formatSeconds(totalSeconds)}
+          {t('cards.merge.totalLength', { duration: formatSeconds(totalSeconds) })}
         </span>
         <Button variant="primary" onClick={() => onMerge(order.map((item) => item.id))}>
           <Merge className="w-5 h-5" />
-          {slow ? 'Merge (slow)' : 'Merge'}
+          {slow ? t('cards.merge.mergeSlow') : t('cards.merge.merge')}
         </Button>
       </div>
     </>

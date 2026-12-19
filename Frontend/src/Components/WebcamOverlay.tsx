@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { WebcamLayer } from '../Models/types';
 import { useWebcamHidden } from './WebcamToggle';
+import { t } from '../i18n';
 
 interface WebcamOverlayProps {
   videoRef: React.RefObject<HTMLVideoElement | null>;
@@ -298,7 +299,7 @@ export default function WebcamOverlay({
         muted
         playsInline
         preload="auto"
-        aria-label="Webcam, drag to move"
+        aria-label={t('settingsGames.webcam.dragToMove')}
         className={`absolute cursor-move touch-none object-cover will-change-[opacity,scale] ${
           visible
             ? 'pointer-events-auto opacity-100 scale-100'
@@ -333,7 +334,7 @@ export default function WebcamOverlay({
           return (
             <div
               key={`${hx},${hy}`}
-              aria-label="Resize webcam"
+              aria-label={t('settingsGames.webcam.resize')}
               className="absolute pointer-events-auto touch-none"
               style={{
                 left:

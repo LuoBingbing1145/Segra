@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { SquareUserRound } from 'lucide-react';
 import { sendMessageToBackend } from '../Utils/MessageUtils';
+import { t } from '../i18n';
 
 // Hidden state per video, outside the video page so toggling only re-renders the button and webcam
 const hiddenById = new Map<string, boolean>();
@@ -46,7 +47,7 @@ export default function WebcamToggle({ videoId, savedHidden, className }: Webcam
     <button
       onClick={() => setWebcamHidden(videoId, !hidden)}
       className={className}
-      aria-label={hidden ? 'Show webcam' : 'Hide webcam'}
+      aria-label={hidden ? t('settingsGames.webcam.show') : t('settingsGames.webcam.hide')}
       aria-pressed={!hidden}
     >
       <SquareUserRound className={`w-5 h-5 transition-opacity ${hidden ? 'opacity-40' : ''}`} />

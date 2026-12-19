@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo, memo } from 'react';
 import { AiProgress } from '../Models/types';
+import { t } from '../i18n';
 
 interface VideoBackgroundProps {
   videoUrl: string;
@@ -162,7 +163,7 @@ const AiContentCard: React.FC<AiContentCardProps> = ({ progress }) => {
 
             {/* Centered Content */}
             <div className="absolute inset-0 flex flex-col items-center justify-center p-4">
-              <p className="text-base  text-white/90">Creating Highlight</p>
+              <p className="text-base  text-white/90">{t('library.aiCard.creatingHighlight')}</p>
               <div className="mt-3 w-2/3">
                 <div className="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
                   <div

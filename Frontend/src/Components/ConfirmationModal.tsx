@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import Button from './Button';
+import { t } from '../i18n';
 
 export interface ConfirmationModalProps {
   title: string;
@@ -14,8 +15,8 @@ export interface ConfirmationModalProps {
 export default function ConfirmationModal({
   title,
   description,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  confirmText = t('cards.confirmation.confirm'),
+  cancelText = t('cards.confirmation.cancel'),
   onConfirm,
   onCancel,
 }: ConfirmationModalProps) {

@@ -1,4 +1,5 @@
 import type { ImportProgress } from '../Context/ImportContext';
+import { t } from '../i18n';
 
 interface ImportCardProps {
   importItem: ImportProgress;
@@ -11,14 +12,17 @@ export default function ImportCard({ importItem }: ImportCardProps) {
     switch (importItem.status) {
       case 'importing':
         return isRecovery
-          ? 'Recovering'
-          : `Importing ${importItem.currentFileIndex} of ${importItem.totalFiles}`;
+          ? t('cards.import.recovering')
+          : t('cards.import.importingOf', {
+              current: importItem.currentFileIndex,
+              total: importItem.totalFiles,
+            });
       case 'done':
-        return isRecovery ? 'Recovery Complete' : 'Import Complete';
+        return isRecovery ? t('cards.import.recoveryComplete') : t('cards.import.importComplete');
       case 'error':
-        return importItem.message || 'Import Error';
+        return importItem.message || t('cards.import.importError');
       default:
-        return 'Importing...';
+        return t('cards.import.importing');
     }
   };
 

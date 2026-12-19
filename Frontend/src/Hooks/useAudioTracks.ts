@@ -3,6 +3,7 @@ import type { ISOFile } from 'mp4box';
 import { Content } from '../Models/types';
 import { attachNativeCaptureTap, type NativeAudioSink } from '../Services/nativeAudioSink';
 import { toggleTrackInMix } from '../Utils/AudioMixUtils';
+import { t } from '../i18n';
 
 export interface AudioTrackInfo {
   index: number;
@@ -724,7 +725,7 @@ export function useAudioTracks(
 
       for (let i = 0; i < audioTracks.length; i++) {
         const trk = audioTracks[i];
-        const name = video.audioTrackNames?.[i] ?? `Track ${i + 1}`;
+        const name = video.audioTrackNames?.[i] ?? t('audio.track.fallback', { index: i + 1 });
 
         const trakBox = file.getTrackById(trk.id) as unknown as
           | {

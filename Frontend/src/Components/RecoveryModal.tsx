@@ -6,6 +6,7 @@ import { useAppState } from '../Context/AppStateContext';
 import Button from './Button';
 import ConfirmationModal from './ConfirmationModal';
 import { useSettings } from '../Context/SettingsContext';
+import { t } from '../i18n';
 
 interface RecoveryModalProps {
   files: RecoveryFileData[];
@@ -127,15 +128,19 @@ export default function RecoveryModal({ files, onClose }: RecoveryModalProps) {
   if (isConfirmingDelete) {
     return (
       <ConfirmationModal
-        title="Delete recovered file?"
+        title={t('cards.recovery.deleteConfirmTitle')}
         description={
           <>
-            Are you sure you want to permanently delete <strong>{currentFile.fileName}</strong>?
+            {t('cards.recovery.deleteConfirmBefore')}
+            <strong>{currentFile.fileName}</strong>
+            {t('cards.recovery.deleteConfirmAfter')}
             <br />
-            <span className="text-sm text-gray-400">This action cannot be undone.</span>
+            <span className="text-sm text-gray-400">
+              {t('cards.recovery.deleteConfirmIrreversible')}
+            </span>
           </>
         }
-        confirmText="Delete"
+        confirmText={t('cards.recovery.delete')}
         onConfirm={() => {
           setIsConfirmingDelete(false);
           handleAction('delete');
@@ -149,13 +154,13 @@ export default function RecoveryModal({ files, onClose }: RecoveryModalProps) {
     <>
       <div className="modal-header pb-4 border-b border-gray-700">
         <div className="flex items-center justify-between w-full pr-8">
-          <h2 className="font-bold text-3xl mb-0 text-warning">Recover Video Files?</h2>
+          <h2 className="font-bold text-3xl mb-0 text-warning">{t('cards.recovery.title')}</h2>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={goToPrevious} disabled={currentIndex === 0}>
               <ChevronLeft size={20} />
             </Button>
             <span className="text-gray-400 text-sm">
-              {currentIndex + 1} of {totalCount}
+              {t('cards.recovery.counter', { current: currentIndex + 1, total: totalCount })}
             </span>
             <Button
               variant="ghost"
@@ -180,27 +185,27 @@ export default function RecoveryModal({ files, onClose }: RecoveryModalProps) {
 
       <div className="modal-body py-2 mt-4">
         <div className="text-gray-300 text-lg mb-4">
-          Found video file without metadata:
+          {t('cards.recovery.foundWithoutMetadata')}
           <div className="font-semibold mt-2">{currentFile.fileName}</div>
-          <div className="text-sm text-gray-400 mt-1">This may be from a crashed recording.</div>
+          <div className="text-sm text-gray-400 mt-1">{t('cards.recovery.mayBeFromCrash')}</div>
         </div>
 
         <div className="bg-base-200 rounded-lg p-4 space-y-2">
           <div className="flex justify-between items-center">
-            <span className="text-gray-400">Type</span>
+            <span className="text-gray-400">{t('cards.recovery.type')}</span>
             <span className="text-gray-200 font-medium">{currentFile.typeLabel}</span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-gray-400">Size</span>
+            <span className="text-gray-400">{t('cards.recovery.size')}</span>
             <span className="text-gray-200 font-medium">{currentFile.fileSize}</span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-gray-400">Game</span>
+            <span className="text-gray-400">{t('cards.recovery.game')}</span>
             <div className="relative" ref={dropdownRef}>
               <input
                 type="text"
                 className="input input-sm bg-base-300 border-base-400 text-gray-200 font-medium w-[200px]"
-                placeholder={getCurrentGame(currentFile) || 'Search games...'}
+                placeholder={getCurrentGame(currentFile) || t('cards.recovery.searchGames')}
                 value={inputValue}
                 onChange={(e) => {
                   setInputValue(e.target.value);
@@ -230,12 +235,12 @@ export default function RecoveryModal({ files, onClose }: RecoveryModalProps) {
             </div>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-gray-400">Location</span>
+            <span className="text-gray-400">{t('cards.recovery.location')}</span>
             <button
               onClick={openInExplorer}
               className="text-blue-400 hover:text-blue-300 underline text-sm"
             >
-              Open in File Explorer
+              {t('cards.recovery.openInFolder')}
             </button>
           </div>
         </div>
@@ -243,7 +248,7 @@ export default function RecoveryModal({ files, onClose }: RecoveryModalProps) {
 
       <div className="modal-action mt-6 flex justify-end gap-3">
         <Button variant="success" onClick={() => handleAction('recover')}>
-          Recover
+          {t('cards.recovery.recover')}
         </Button>
         <Button
           variant="danger"
@@ -251,10 +256,10 @@ export default function RecoveryModal({ files, onClose }: RecoveryModalProps) {
             settings.confirmBeforeDeleting ? setIsConfirmingDelete(true) : handleAction('delete')
           }
         >
-          Delete
+          {t('cards.recovery.delete')}
         </Button>
         <Button variant="primary" onClick={() => handleAction('skip')}>
-          Skip
+          {t('cards.recovery.skip')}
         </Button>
       </div>
     </>

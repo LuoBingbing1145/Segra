@@ -5,6 +5,7 @@ import {
   usePendingRecordingSettings,
   RECORDING_SETTING_GROUPS,
 } from '../../Hooks/usePendingRecordingSettings';
+import { t } from '../../i18n';
 
 // Logo files are named after the integration id
 const LOGOS = import.meta.glob<string>('../../assets/game-logos/*.webp', {
@@ -63,7 +64,7 @@ const GAME_INTEGRATIONS: GameIntegration[] = [
     name: 'Overwatch',
     settingsKey: 'overwatch',
     backgroundImage: 'https://segra.tv/api/games/cover/cocqgt',
-    betaNote: 'Kills and assists only work with color\u00a0blind mode off.',
+    betaNote: t('settingsGames.integrations.overwatchBetaNote'),
   },
   {
     id: 'the-finals',
@@ -188,7 +189,7 @@ function GameIntegrationCard({
           className="tooltip tooltip-bottom tooltip-primary absolute top-1.5 right-2.5 z-20 text-[10px] font-semibold text-primary drop-shadow-md [&::before]:delay-200 [&::after]:delay-200 [&::before]:text-left [&::before]:leading-snug [&::before]:max-w-52 [&::before]:[--tt-trans:calc(-100%+1rem)] [&::before]:px-3 [&::before]:py-2"
           data-tip={integration.betaNote}
         >
-          Beta
+          {t('settingsGames.integrations.beta')}
         </span>
       )}
       <div className="relative z-10">
@@ -240,15 +241,12 @@ export default function GameIntegrationsSection() {
   return (
     <div className="p-4 bg-base-300 rounded-lg shadow-md border border-base-400">
       <div className="flex items-center gap-2 mb-2">
-        <h2 className="text-xl font-semibold">Game Integrations</h2>
+        <h2 className="text-xl font-semibold">{t('settingsGames.integrations.title')}</h2>
         {hasPendingChanges && (
-          <span className="text-xs text-warning">(applies to next recording)</span>
+          <span className="text-xs text-warning">{t('settingsGames.integrations.pending')}</span>
         )}
       </div>
-      <p className="text-sm opacity-70 mb-4">
-        Enable automatic event detection for supported games. When enabled, Segra will automatically
-        bookmark kills, goals, and other events during gameplay.
-      </p>
+      <p className="text-sm opacity-70 mb-4">{t('settingsGames.integrations.description')}</p>
 
       {/* Up to 4 per row, based on the section's own width rather than the window */}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(max(13rem,calc((100%_-_2.25rem)/4)),1fr))] gap-3">

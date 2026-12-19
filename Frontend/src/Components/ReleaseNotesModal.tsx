@@ -7,6 +7,7 @@ import { ReleaseNote } from '../Models/WebSocketMessages';
 import { ReleaseNotesContext } from '../App';
 import { sendMessageToBackend } from '../Utils/MessageUtils';
 import Button from './Button';
+import { t } from '../i18n';
 
 // Scoped styles for markdown content that cannot be expressed as overrides
 const contentStyles = `
@@ -116,13 +117,13 @@ function decodeBase64(base64: string): string {
   try {
     return decodeURIComponent(escape(atob(base64)));
   } catch {
-    return 'Error decoding content';
+    return t('settings.releaseNotes.decodeError');
   }
 }
 
 function formatAbsoluteDate(isoDate: string): string {
   try {
-    return new Date(isoDate).toLocaleDateString('en-US', {
+    return new Date(isoDate).toLocaleDateString('zh-CN', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -137,19 +138,19 @@ function formatRelativeDate(isoDate: string): string | null {
     const then = new Date(isoDate).getTime();
     if (Number.isNaN(then)) return null;
     const diffSec = Math.max(0, Math.floor((Date.now() - then) / 1000));
-    if (diffSec < 60) return 'just now';
+    if (diffSec < 60) return t('settings.releaseNotes.relative.justNow');
     const diffMin = Math.floor(diffSec / 60);
-    if (diffMin < 60) return `${diffMin}m ago`;
+    if (diffMin < 60) return t('settings.releaseNotes.relative.minutes', { count: diffMin });
     const diffHours = Math.floor(diffMin / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffHours < 24) return t('settings.releaseNotes.relative.hours', { count: diffHours });
     const diffDays = Math.floor(diffHours / 24);
-    if (diffDays < 7) return `${diffDays}d ago`;
+    if (diffDays < 7) return t('settings.releaseNotes.relative.days', { count: diffDays });
     const diffWeeks = Math.floor(diffDays / 7);
-    if (diffWeeks < 5) return `${diffWeeks}w ago`;
+    if (diffWeeks < 5) return t('settings.releaseNotes.relative.weeks', { count: diffWeeks });
     const diffMonths = Math.floor(diffDays / 30);
-    if (diffMonths < 12) return `${diffMonths}mo ago`;
+    if (diffMonths < 12) return t('settings.releaseNotes.relative.months', { count: diffMonths });
     const diffYears = Math.floor(diffDays / 365);
-    return `${diffYears}y ago`;
+    return t('settings.releaseNotes.relative.years', { count: diffYears });
   } catch {
     return null;
   }
@@ -158,7 +159,7 @@ function formatRelativeDate(isoDate: string): string | null {
 function getReleaseChannel(version: string): { text: string; className: string } | null {
   if (version.includes('-beta')) {
     return {
-      text: 'Beta',
+      text: t('settings.releaseNotes.channel.beta'),
       className: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
     };
   }
@@ -276,14 +277,22 @@ export default function ReleaseNotesModal({ onClose, filterVersion }: ReleaseNot
       {/* Header */}
       <div className="flex items-start justify-between gap-4 pb-4 border-b border-base-400">
         <div className="min-w-0">
-          <h2 className="font-bold text-2xl text-white leading-tight">What's New</h2>
+          <h2 className="font-bold text-2xl text-white leading-tight">
+            {t('settings.releaseNotes.title')}
+          </h2>
           <p className="text-sm text-gray-400 mt-0.5">
             {filterVersion
-              ? `Updates since v${filterVersion}`
-              : 'Browse recent releases from Segra'}
+              ? t('settings.releaseNotes.subtitle.since', { version: filterVersion })
+              : t('settings.releaseNotes.subtitle.browse')}
           </p>
         </div>
-        <Button variant="ghost" icon size="sm" onClick={onClose} aria-label="Close">
+        <Button
+          variant="ghost"
+          icon
+          size="sm"
+          onClick={onClose}
+          aria-label={t('settings.releaseNotes.close')}
+        >
           <X size={18} />
         </Button>
       </div>
@@ -298,12 +307,14 @@ export default function ReleaseNotesModal({ onClose, filterVersion }: ReleaseNot
               <CircleCheck size={30} />
             </div>
             <h3 className="text-lg font-semibold text-white mb-1">
-              {filterVersion ? "You're up to date!" : 'No release notes available'}
+              {filterVersion
+                ? t('settings.releaseNotes.upToDate.title')
+                : t('settings.releaseNotes.empty.title')}
             </h3>
             <p className="text-sm text-gray-400 max-w-sm">
               {filterVersion
-                ? 'You are on the latest version of Segra. Check back after the next release for new changes.'
-                : 'We could not find any release notes to display right now.'}
+                ? t('settings.releaseNotes.upToDate.description')
+                : t('settings.releaseNotes.empty.description')}
             </p>
           </div>
         ) : (
@@ -321,7 +332,7 @@ export default function ReleaseNotesModal({ onClose, filterVersion }: ReleaseNot
                   </span>
                   {isLatest && (
                     <span className="inline-flex items-center h-6 bg-success/15 text-success px-2 rounded-md text-[11px] font-medium tracking-wide uppercase border border-success/25 leading-none">
-                      Latest
+                      {t('settings.releaseNotes.latest')}
                     </span>
                   )}
                   {channel && (
@@ -362,12 +373,11 @@ export default function ReleaseNotesModal({ onClose, filterVersion }: ReleaseNot
       {!isLoading && filteredNotes.length > 0 && (
         <div className="mt-6 pt-4 border-t border-base-400 flex items-center justify-between gap-3">
           <span className="text-xs text-gray-500">
-            Showing {filteredNotes.length} release
-            {filteredNotes.length === 1 ? '' : 's'}
+            {t('settings.releaseNotes.showingCount', { count: filteredNotes.length })}
           </span>
           <Button variant="primary" size="sm" onClick={handleOpenGithubReleases}>
             <GithubIcon size={14} />
-            View on GitHub
+            {t('settings.releaseNotes.viewOnGithub')}
           </Button>
         </div>
       )}

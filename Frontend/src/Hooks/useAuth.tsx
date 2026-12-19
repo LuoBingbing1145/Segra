@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { api } from '../lib/api';
 import { sendMessageToBackend } from '../Utils/MessageUtils';
+import { t } from '../i18n';
 
 interface AuthUser {
   id: string;
@@ -235,7 +236,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (!data.session) {
-        setAuthError('Login failed - no session returned');
+        setAuthError(t('auth.loginFailedNoSession'));
         return;
       }
       const newSession: AuthSession = data.session;
@@ -248,7 +249,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         refreshToken: newSession.refresh_token,
       });
     } catch {
-      setAuthError('Login failed. Please try again.');
+      setAuthError(t('auth.loginFailed'));
     } finally {
       setIsAuthenticating(false);
     }
@@ -281,7 +282,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return { confirmEmail: false };
     } catch {
-      setAuthError('Registration failed. Please try again.');
+      setAuthError(t('auth.registrationFailed'));
       return { confirmEmail: false };
     } finally {
       setIsAuthenticating(false);
@@ -309,7 +310,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsWaitingForDiscord(false);
 
       if (result.status === 'expired') {
-        setAuthError('Discord sign-in timed out. Please try again.');
+        setAuthError(t('auth.discordTimedOut'));
         return;
       }
       if (result.status !== 'success' || !result.accessToken || !result.refreshToken) {
@@ -322,7 +323,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
       const authUser = getUserFromJwt(newSession.access_token);
       if (!authUser) {
-        setAuthError('Failed to authenticate. Please try again.');
+        setAuthError(t('auth.authenticationFailed'));
         return;
       }
 

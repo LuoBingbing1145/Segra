@@ -4,6 +4,7 @@ import {
   useContentMigration,
   type ContentMigrationProgress,
 } from '../Context/ContentMigrationContext';
+import { t } from '../i18n';
 
 interface ContentMigrationCardProps {
   migration: ContentMigrationProgress;
@@ -17,16 +18,19 @@ export default function ContentMigrationCard({ migration }: ContentMigrationCard
     switch (migration.status) {
       case 'migrating':
         return isCancelling
-          ? 'Cancelling...'
-          : `Moving ${migration.currentFileIndex} of ${migration.totalFiles}`;
+          ? t('cards.migrationCard.cancelling')
+          : t('cards.migrationCard.movingOf', {
+              current: migration.currentFileIndex,
+              total: migration.totalFiles,
+            });
       case 'cancelled':
-        return migration.message || 'Move Cancelled';
+        return migration.message || t('cards.migrationCard.cancelled');
       case 'done':
-        return migration.message || 'Move Complete';
+        return migration.message || t('cards.migrationCard.complete');
       case 'error':
-        return migration.message || 'Move Error';
+        return migration.message || t('cards.migrationCard.error');
       default:
-        return 'Moving...';
+        return t('cards.migrationCard.moving');
     }
   };
 
@@ -78,7 +82,7 @@ export default function ContentMigrationCard({ migration }: ContentMigrationCard
                 }}
                 disabled={isCancelling}
                 className="absolute right-0 -top-px flex items-center h-5 px-1 transition-colors cursor-pointer disabled:opacity-50"
-                aria-label="Cancel move"
+                aria-label={t('cards.migrationCard.cancel')}
               >
                 <X size={16} />
               </button>

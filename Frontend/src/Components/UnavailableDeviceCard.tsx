@@ -1,5 +1,6 @@
 import React from 'react';
 import { CircleAlert } from 'lucide-react';
+import { t } from '../i18n';
 
 const UnavailableDeviceCard: React.FC = () => {
   return (
@@ -7,7 +8,7 @@ const UnavailableDeviceCard: React.FC = () => {
       <div className="bg-error/20 bg-opacity-20 border border-base-400 border-opacity-75 rounded-lg px-3 py-3 cursor-default">
         <div className="flex items-center gap-2">
           <CircleAlert className="text-error w-5 h-5 shrink-0" />
-          <p className="text-error text-xs">Some selected audio devices are unavailable</p>
+          <p className="text-error text-xs">{t('cards.unavailableDevice.message')}</p>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MigrationStatus } from '../Models/types';
+import { t } from '../i18n';
 
 const MigrationOverlay: React.FC = () => {
   const [migrationStatus, setMigrationStatus] = useState<MigrationStatus | null>(null);
@@ -36,11 +37,11 @@ const MigrationOverlay: React.FC = () => {
         <div className="mb-6">
           <span className="loading loading-spinner loading-lg text-primary"></span>
         </div>
-        <h2 className="text-2xl font-bold mb-4">Updating Segra</h2>
-        <p className="text-base-content/70 mb-6">Preparing your content for the new version.</p>
+        <h2 className="text-2xl font-bold mb-4">{t('cards.migrationOverlay.title')}</h2>
+        <p className="text-base-content/70 mb-6">{t('cards.migrationOverlay.description')}</p>
         {stepCount > 1 && (
           <p className="text-sm text-base-content/70 mb-3">
-            Step {step} of {stepCount}
+            {t('cards.migrationOverlay.step', { step, stepCount })}
           </p>
         )}
         {progressTotal != null && progressTotal > 0 && (
@@ -51,7 +52,11 @@ const MigrationOverlay: React.FC = () => {
               max={progressTotal}
             />
             <p className="text-sm text-base-content/60">
-              {progress ?? 0} of {progressTotal} {progressUnit}
+              {t('cards.migrationOverlay.progress', {
+                current: progress ?? 0,
+                total: progressTotal,
+                unit: progressUnit ?? '',
+              })}
             </p>
           </div>
         )}

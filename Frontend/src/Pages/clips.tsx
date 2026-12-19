@@ -2,6 +2,7 @@ import { Clapperboard } from 'lucide-react';
 import { useClipping } from '../Context/ClippingContext';
 import ContentPage from '../Components/ContentPage';
 import ContentCard from '../Components/ContentCard';
+import { t } from '../i18n';
 
 export default function Clips() {
   const { clippingProgress } = useClipping();
@@ -20,7 +21,7 @@ export default function Clips() {
     <ContentPage
       contentType="Clip"
       sectionId="clips"
-      title="Clips"
+      title={t('library.page.clips')}
       Icon={Clapperboard}
       progressItems={clipProgress}
       isProgressVisible={Object.keys(clipProgress).length > 0}

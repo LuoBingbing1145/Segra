@@ -6,6 +6,7 @@ import { useClipping } from '../Context/ClippingContext';
 import { useSettings } from '../Context/SettingsContext';
 import ContentCard from '../Components/ContentCard';
 import LiveSessionCard from '../Components/LiveSessionCard';
+import { t } from '../i18n';
 
 export default function Sessions() {
   const { isFinishingRecording, recording } = useAppState();
@@ -45,7 +46,7 @@ export default function Sessions() {
     <ContentPage
       contentType="Session"
       sectionId="sessions"
-      title="Full Sessions"
+      title={t('library.page.sessions')}
       Icon={Play}
       progressItems={showProgress ? { recording: true } : {}}
       isProgressVisible={showProgress}

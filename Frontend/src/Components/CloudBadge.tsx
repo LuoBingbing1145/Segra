@@ -1,4 +1,5 @@
 import { Cloud } from 'lucide-react';
+import { t } from '../i18n';
 
 type TooltipSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -10,7 +11,7 @@ interface CloudBadgeProps {
 }
 
 export default function CloudBadge({
-  tip = 'Uses internet',
+  tip = t('cards.cloudBadge.usesInternet'),
   side = 'top',
   className = '',
   iconClassName = '',

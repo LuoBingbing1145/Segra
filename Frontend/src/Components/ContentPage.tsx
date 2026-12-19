@@ -17,9 +17,17 @@ import Button from './Button';
 import MergeModal from './MergeModal';
 import EmptyLibraryState from './EmptyLibraryState';
 import { useDeleteConfirmation } from '../Hooks/useDeleteConfirmation';
+import { t } from '../i18n';
 
 // Imports that carried no Segra metadata have no game, so they are only listed under Imported
 const isUnknownImport = (item: Content) => item.isImported && item.game === 'Unknown';
+
+// "Manual Recording" and "Unknown" are stored identifiers; only their display names are translated.
+const localizeGameName = (game: string): string => {
+  if (game === 'Manual Recording') return t('library.game.manualRecording');
+  if (game === 'Unknown') return t('library.game.unknown');
+  return game;
+};
 
 // Escape a filename for use inside a CSS attribute-selector string. Windows
 // filenames can't contain " or \, but escape defensively all the same.
@@ -99,7 +107,12 @@ export default function ContentPage({
       const existing = options.get(item.game);
       if (existing) existing.count++;
       else
-        options.set(item.game, { key: item.game, name: item.game, icon: iconFor(item), count: 1 });
+        options.set(item.game, {
+          key: item.game,
+          name: localizeGameName(item.game),
+          icon: iconFor(item),
+          count: 1,
+        });
     }
     const sorted = [...options.values()].sort(
       (a, b) => b.count - a.count || a.name.localeCompare(b.name),
@@ -107,7 +120,15 @@ export default function ContentPage({
 
     const importedCount = contentItems.filter((item) => item.isImported).length;
     return importedCount > 0
-      ? [...sorted, { key: IMPORTED, name: 'Imported', icon: null, count: importedCount }]
+      ? [
+          ...sorted,
+          {
+            key: IMPORTED,
+            name: t('library.game.imported'),
+            icon: null,
+            count: importedCount,
+          },
+        ]
       : sorted;
   }, [contentItems, state.gameList, gameSettings, airplaneMode]);
 
@@ -201,8 +222,8 @@ export default function ContentPage({
 
     const count = ids.length;
     confirmDelete({
-      title: `Delete ${count} ${count === 1 ? 'item' : 'items'}?`,
-      description: `Are you sure you want to permanently delete the selected ${count === 1 ? 'item' : `${count} items`}?\n\nThis action cannot be undone.`,
+      title: t('library.deleteMany.title', { count }),
+      description: t('library.deleteMany.description', { count }),
       onConfirm: () => {
         sendMessageToBackend('DeleteMultipleContent', { Ids: ids });
         setSelectedItems(new Set());
@@ -240,12 +261,12 @@ export default function ContentPage({
   const isMergeDisabled = selectedItems.size < 2 || (isSessionPage && mergeIsFast !== true);
   const mergeHint =
     selectedItems.size < 2
-      ? 'Select at least two to merge'
+      ? t('library.merge.hintSelect')
       : mergeIsFast !== false
         ? undefined
         : isSessionPage
-          ? 'These were recorded with different video or audio settings. Merging them would mean re-encoding, which takes too long for full sessions.'
-          : 'These were recorded with different video settings, so they get re-encoded with your clip settings.';
+          ? t('library.merge.hintSlowSessions')
+          : t('library.merge.hintSlowClips');
 
   const handleMergeSelected = () => {
     const items = contentItems
@@ -591,7 +612,7 @@ export default function ContentPage({
               onClick={() => sendMessageToBackend('ImportFile', { sectionId })}
             >
               <FileUp size={16} />
-              Import
+              {t('library.contentPage.import')}
             </Button>
           )}
           <ContentFilters
@@ -650,7 +671,9 @@ export default function ContentPage({
             data-marquee-ignore
             className="fixed bottom-3 left-1/2 -translate-x-1/2 bg-base-300 border border-base-400 rounded-xl px-4 py-2 flex items-center gap-3 shadow-lg z-50"
           >
-            <span className="text-sm text-gray-300">{selectedItems.size} Selected</span>
+            <span className="text-sm text-gray-300">
+              {t('library.contentPage.selected', { count: selectedItems.size })}
+            </span>
             <span
               className={`inline-flex ${mergeHint ? 'tooltip tooltip-top tooltip-primary [&::before]:delay-200 [&::after]:delay-200' : ''}`}
               data-tip={mergeHint}
@@ -663,12 +686,14 @@ export default function ContentPage({
                 onClick={handleMergeSelected}
               >
                 <Merge size={16} />
-                {mergeIsFast === false && !isSessionPage ? 'Merge (slow)' : 'Merge'}
+                {mergeIsFast === false && !isSessionPage
+                  ? t('library.contentPage.mergeSlow')
+                  : t('library.contentPage.merge')}
               </Button>
             </span>
             <Button variant="danger" size="sm" className="h-8" onClick={handleDeleteSelected}>
               <Trash2 size={16} />
-              Delete
+              {t('library.contentPage.delete')}
             </Button>
             <Button
               variant="primary"
@@ -676,7 +701,7 @@ export default function ContentPage({
               className="h-8"
               onClick={() => setSelectedItems(new Set())}
             >
-              Cancel
+              {t('library.contentPage.cancel')}
             </Button>
           </motion.div>
         )}

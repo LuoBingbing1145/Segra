@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useRef, useState, ReactNode } from 'react';
+import { t } from '../i18n';
 
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 
@@ -135,7 +136,7 @@ export const ModalProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             }
           }}
         >
-          <button>close</button>
+          <button>{t('misc.modal.close')}</button>
         </form>
       </dialog>
     </ModalContext.Provider>

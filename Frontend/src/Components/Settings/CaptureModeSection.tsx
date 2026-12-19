@@ -1,11 +1,12 @@
+import type { ReactNode } from 'react';
 import { Settings as SettingsType, HotkeyAction } from '../../Models/types';
 import { useAppState } from '../../Context/AppStateContext';
 import { getKeyName } from './HotkeysSection';
-import { formatBufferLength } from '../../Utils/ContentFormat';
 import {
   usePendingRecordingSettings,
   RECORDING_SETTING_GROUPS,
 } from '../../Hooks/usePendingRecordingSettings';
+import { t } from '../../i18n';
 
 // IGDB ids of the games whose integrations track matches
 const MATCH_GAMES = [
@@ -20,6 +21,16 @@ interface CaptureModeSectionProps {
   updateSettings: (updates: Partial<SettingsType>) => void;
 }
 
+// Localized "45 seconds", "2 minutes" or "1 minute 30 seconds"
+const formatBufferLength = (seconds: number): string => {
+  if (seconds < 60) return t('settingsRecording.capture.duration.seconds', { seconds });
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return rest === 0
+    ? t('settingsRecording.capture.duration.minutes', { minutes })
+    : t('settingsRecording.capture.duration.minutesSeconds', { minutes, seconds: rest });
+};
+
 export default function CaptureModeSection({ settings, updateSettings }: CaptureModeSectionProps) {
   const appState = useAppState();
   const hasPendingChanges = usePendingRecordingSettings(RECORDING_SETTING_GROUPS.captureMode);
@@ -31,24 +42,28 @@ export default function CaptureModeSection({ settings, updateSettings }: Capture
       }));
   const showMatchGameIcons = matchGameIcons.length > 0 && matchGameIcons.every((g) => g.icon);
   const bufferLength = formatBufferLength(settings.replayBufferDuration);
-  const hotkeyFor = (action: HotkeyAction, fallback: string) => {
-    const hotkey = settings.keybindings.find(
-      (k) => k.action === action && k.enabled && k.keys.length > 0,
-    );
-    return hotkey ? (
-      <kbd className="kbd kbd-xs px-1.5">{hotkey.keys.map(getKeyName).join(' + ')}</kbd>
-    ) : (
-      fallback
-    );
-  };
-  const saveHotkey = hotkeyFor(HotkeyAction.SaveReplayBuffer, 'the Save Replay Buffer hotkey');
+  const saveHotkey = settings.keybindings.find(
+    (k) => k.action === HotkeyAction.SaveReplayBuffer && k.enabled && k.keys.length > 0,
+  );
+  const saveHotkeyNode: ReactNode = saveHotkey ? (
+    <kbd className="kbd kbd-xs px-1.5">{saveHotkey.keys.map(getKeyName).join(' + ')}</kbd>
+  ) : (
+    t('settingsRecording.capture.saveHotkeyFallback')
+  );
+  // The sentence template keeps a {hotkey} slot so the kbd element stays inline.
+  const [alwaysOnHintBefore, alwaysOnHintAfter] = t(
+    'settingsRecording.capture.alwaysOn.description',
+    { bufferLength },
+  ).split('{hotkey}');
 
   return (
     <div className="p-4 bg-base-300 rounded-lg shadow-md border border-base-400">
       <div className="flex items-center gap-2 mb-4">
-        <h2 className="text-xl font-semibold">Capture Mode</h2>
+        <h2 className="text-xl font-semibold">{t('settingsRecording.capture.title')}</h2>
         {hasPendingChanges && (
-          <span className="text-xs text-warning">(applies to next recording)</span>
+          <span className="text-xs text-warning">
+            {t('settingsRecording.appliesToNextRecording')}
+          </span>
         )}
       </div>
       <div className="grid grid-cols-3 gap-4">
@@ -56,13 +71,15 @@ export default function CaptureModeSection({ settings, updateSettings }: Capture
           className={`bg-base-200 p-4 rounded-lg flex flex-col transition-all transition-200 border ${settings.recordingMode == 'Session' ? 'border-primary' : 'border-base-400'} cursor-pointer hover:bg-base-300`}
           onClick={() => updateSettings({ recordingMode: 'Session' })}
         >
-          <div className="text-lg font-semibold mb-3">Session Recording</div>
+          <div className="text-lg font-semibold mb-3">
+            {t('settingsRecording.capture.session.title')}
+          </div>
           <div className="text-sm text-left">
             <p>
               <span className="opacity-70">
-                Records each game from launch to close as one video.
+                {t('settingsRecording.capture.session.description')}
               </span>{' '}
-              <span className="text-primary">Uses disk space.</span>
+              <span className="text-primary">{t('settingsRecording.capture.session.usage')}</span>
             </p>
           </div>
         </div>
@@ -71,14 +88,16 @@ export default function CaptureModeSection({ settings, updateSettings }: Capture
           onClick={() => updateSettings({ recordingMode: 'Buffer' })}
         >
           <div className="flex items-center gap-2 mb-3">
-            <div className="text-lg font-semibold text-center">Replay Buffer</div>
+            <div className="text-lg font-semibold text-center">
+              {t('settingsRecording.capture.buffer.title')}
+            </div>
           </div>
           <div className="text-sm text-left">
             <p>
               <span className="opacity-70">
-                Keeps the last {bufferLength} of gameplay in memory so you can save it as a clip.
+                {t('settingsRecording.capture.buffer.description', { bufferLength })}
               </span>{' '}
-              <span className="text-primary">Uses RAM.</span>
+              <span className="text-primary">{t('settingsRecording.capture.buffer.usage')}</span>
             </p>
           </div>
         </div>
@@ -87,14 +106,16 @@ export default function CaptureModeSection({ settings, updateSettings }: Capture
           onClick={() => updateSettings({ recordingMode: 'Hybrid' })}
         >
           <div className="flex items-center gap-2 mb-3">
-            <div className="text-lg font-semibold">Hybrid (Session + Buffer)</div>
+            <div className="text-lg font-semibold">
+              {t('settingsRecording.capture.hybrid.title')}
+            </div>
           </div>
           <div className="text-sm text-left">
             <p>
               <span className="opacity-70">
-                Records each game as one video and lets you save the last {bufferLength} as a clip.
+                {t('settingsRecording.capture.hybrid.description', { bufferLength })}
               </span>{' '}
-              <span className="text-primary">Uses RAM and disk space.</span>
+              <span className="text-primary">{t('settingsRecording.capture.hybrid.usage')}</span>
             </p>
           </div>
         </div>
@@ -107,10 +128,11 @@ export default function CaptureModeSection({ settings, updateSettings }: Capture
           onChange={(e) => updateSettings({ alwaysOnReplayBuffer: e.target.checked })}
         />
         <div>
-          <div className="font-semibold">Always-on Replay Buffer</div>
+          <div className="font-semibold">{t('settingsRecording.capture.alwaysOn.title')}</div>
           <div className="text-sm opacity-70 mt-0.5">
-            Keeps a replay buffer of your display running when no game is recording. Press{' '}
-            {saveHotkey} to save the last {bufferLength} as a clip.
+            {alwaysOnHintBefore}
+            {saveHotkeyNode}
+            {alwaysOnHintAfter}
           </div>
         </div>
       </label>
@@ -124,10 +146,9 @@ export default function CaptureModeSection({ settings, updateSettings }: Capture
             className="checkbox checkbox-primary checkbox-sm"
           />
           <div>
-            <div className="font-semibold">Discard Sessions Without Bookmarks</div>
+            <div className="font-semibold">{t('settingsRecording.capture.discard.title')}</div>
             <div className="text-sm opacity-70 mt-0.5">
-              Deletes a session recording when it ends unless you added a bookmark with the hotkey.
-              Kills and other automatic bookmarks don&apos;t count.
+              {t('settingsRecording.capture.discard.description')}
             </div>
           </div>
         </label>
@@ -141,7 +162,7 @@ export default function CaptureModeSection({ settings, updateSettings }: Capture
           />
           <div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-semibold">Split Sessions Into Matches</span>
+              <span className="font-semibold">{t('settingsRecording.capture.split.title')}</span>
               {showMatchGameIcons && (
                 <span className="flex items-center gap-1.5">
                   {matchGameIcons.map(({ name, icon }) => (
@@ -156,11 +177,11 @@ export default function CaptureModeSection({ settings, updateSettings }: Capture
               )}
             </div>
             <div className="text-sm opacity-70 mt-0.5">
-              Saves each match as its own session and deletes the time in menus between matches.
+              {t('settingsRecording.capture.split.description')}
               {!showMatchGameIcons &&
-                ` Works in ${MATCH_GAMES.slice(0, -1)
-                  .map((g) => g.name)
-                  .join(', ')} and ${MATCH_GAMES[MATCH_GAMES.length - 1].name}.`}
+                t('settingsRecording.capture.split.worksIn', {
+                  games: MATCH_GAMES.map((g) => g.name).join('、'),
+                })}
             </div>
           </div>
         </label>

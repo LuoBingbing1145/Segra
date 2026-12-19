@@ -5,6 +5,7 @@ import { Headphones } from 'lucide-react';
 import { useDeleteConfirmation } from '../Hooks/useDeleteConfirmation';
 import AudioTrackMixer, { AUDIO_TRACK_MENU_CLASS } from './AudioTrackMixer';
 import { hasCustomAudioMix, toggleTrackInMix } from '../Utils/AudioMixUtils';
+import { t } from '../i18n';
 
 const DRAG_TYPE = 'SEGMENT_CARD';
 
@@ -111,8 +112,8 @@ const SegmentCard: React.FC<SegmentCardProps> = React.memo(
         onContextMenu={(e) => {
           e.preventDefault();
           confirmDelete({
-            title: 'Delete segment?',
-            description: 'Remove this segment from the clip? This action cannot be undone.',
+            title: t('library.segment.deleteTitle'),
+            description: t('library.segment.deleteDescription'),
             onConfirm: () => removeSegment(segment.id),
           });
         }}
@@ -121,7 +122,7 @@ const SegmentCard: React.FC<SegmentCardProps> = React.memo(
           <figure className="relative rounded-xl overflow-hidden">
             <img
               src={baseSrc}
-              alt="Segment"
+              alt={t('library.segment.thumbnailAlt')}
               className={`w-full transition-opacity duration-300 ${
                 baseVisible ? 'opacity-100' : 'opacity-0'
               }`}
@@ -130,7 +131,7 @@ const SegmentCard: React.FC<SegmentCardProps> = React.memo(
             {incomingSrc && (
               <img
                 src={incomingSrc}
-                alt="Segment"
+                alt={t('library.segment.thumbnailAlt')}
                 className={`absolute inset-0 w-full transition-opacity duration-300 ${
                   incomingVisible ? 'opacity-100' : 'opacity-0'
                 }`}
@@ -157,7 +158,7 @@ const SegmentCard: React.FC<SegmentCardProps> = React.memo(
           </div>
         ) : (
           <div className="h-32 bg-gray-700 flex items-center justify-center text-white">
-            <span>No thumbnail</span>
+            <span>{t('library.segment.noThumbnail')}</span>
           </div>
         )}
 
@@ -188,7 +189,7 @@ const SegmentCard: React.FC<SegmentCardProps> = React.memo(
                 }
               }}
               className={`flex items-center justify-center w-6 h-6 rounded-full transition-all cursor-pointer bg-black/60 backdrop-blur-sm hover:bg-black/80 ${audioMenuPos?.visible || customMix ? 'text-accent' : 'text-white/80 hover:text-white'} ${isHovered || audioMenuPos?.visible || customMix ? 'opacity-100' : 'opacity-0'}`}
-              aria-label="Segment audio"
+              aria-label={t('library.segment.audioAria')}
             >
               <Headphones className="w-3.5 h-3.5" />
             </button>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useUploads, type UploadProgress } from '../Context/UploadContext';
 import CircularProgress from './CircularProgress';
 import { X } from 'lucide-react';
+import { t } from '../i18n';
 
 interface UploadCardProps {
   upload: UploadProgress;
@@ -25,15 +26,15 @@ export default function UploadCard({ upload }: UploadCardProps) {
   const getStatusText = () => {
     switch (upload.status) {
       case 'uploading':
-        return `Uploading ${Math.round(upload.progress)}%`;
+        return t('cards.upload.uploadingProgress', { progress: Math.round(upload.progress) });
       case 'processing':
-        return 'Processing';
+        return t('cards.upload.processing');
       case 'done':
-        return 'Upload Complete';
+        return t('cards.upload.complete');
       case 'error':
-        return upload.message || 'Upload Failed';
+        return upload.message || t('cards.upload.failed');
       default:
-        return 'Uploading...';
+        return t('cards.upload.uploading');
     }
   };
 
@@ -74,7 +75,7 @@ export default function UploadCard({ upload }: UploadCardProps) {
                   onClick={handleCancel}
                   disabled={isCancelling}
                   className="absolute right-0 top-1/2 -translate-y-1/2 p-1 transition-colors cursor-pointer disabled:opacity-50"
-                  aria-label="Cancel upload"
+                  aria-label={t('cards.upload.cancel')}
                 >
                   <X size={16} />
                 </motion.button>

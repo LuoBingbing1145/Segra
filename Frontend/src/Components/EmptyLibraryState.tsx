@@ -7,6 +7,7 @@ import { getKeyName } from './Settings/HotkeysSection';
 import { formatBufferLength } from '../Utils/ContentFormat';
 import { requestSettingsSection } from '../Utils/SettingsNavigation';
 import Button from './Button';
+import { t } from '../i18n';
 
 interface EmptyLibraryStateProps {
   contentType: ContentType;
@@ -36,68 +37,84 @@ export default function EmptyLibraryState({ contentType, Icon }: EmptyLibrarySta
   const bufferLength = formatBufferLength(settings.replayBufferDuration);
   const recordHotkey = hotkey(HotkeyAction.ToggleRecording);
   const saveHotkey = hotkey(HotkeyAction.SaveReplayBuffer);
-  const changeCaptureMode = { label: 'Change capture mode', section: 'recording' };
+  const changeCaptureMode = {
+    label: t('library.empty.changeCaptureMode'),
+    section: 'recording',
+  };
 
   const copy = ((): EmptyCopy => {
     switch (contentType) {
       case 'Session':
         if (settings.recordingMode === 'Buffer') {
           return {
-            title: 'No sessions yet',
-            body: 'Your capture mode is Replay Buffer, so games are not saved as full sessions. Moments you save show up under Replay Buffer.',
+            title: t('library.empty.noSessions'),
+            body: t('library.empty.sessionInBufferMode'),
             action: changeCaptureMode,
           };
         }
         return {
-          title: 'No sessions yet',
+          title: t('library.empty.noSessions'),
           body: (
             <>
               {settings.autoRecordGames
-                ? 'Start a game and Segra records it in the background. The whole session shows up here when you close the game.'
-                : 'Auto-record is off, so a game is only recorded when you start the recording yourself.'}
-              {recordHotkey && <> Press {recordHotkey} to start or stop a recording.</>}
+                ? t('library.empty.sessionAutoRecordOn')
+                : t('library.empty.sessionAutoRecordOff')}
+              {recordHotkey && (
+                <>
+                  {t('library.empty.sessionHotkeyBefore')}
+                  {recordHotkey}
+                  {t('library.empty.sessionHotkeyAfter')}
+                </>
+              )}
             </>
           ),
         };
       case 'Buffer':
         if (settings.recordingMode === 'Session' && !settings.alwaysOnReplayBuffer) {
           return {
-            title: 'No replay buffers yet',
-            body: 'The replay buffer is off. Switch your capture mode to Replay Buffer or Hybrid to save the last moments of a game with a hotkey.',
+            title: t('library.empty.noReplayBuffers'),
+            body: t('library.empty.bufferOff'),
             action: changeCaptureMode,
           };
         }
         return {
-          title: 'No replay buffers yet',
+          title: t('library.empty.noReplayBuffers'),
           body: saveHotkey ? (
             <>
-              While you play, Segra keeps the last{' '}
-              <span className="whitespace-nowrap">{bufferLength}</span> in memory. Press{' '}
-              {saveHotkey} to save it here.
+              {t('library.empty.bufferHotkeyBefore')}
+              <span className="whitespace-nowrap">{bufferLength}</span>
+              {t('library.empty.bufferHotkeyMiddle')}
+              {saveHotkey}
+              {t('library.empty.bufferHotkeyAfter')}
             </>
           ) : (
-            `While you play, Segra keeps the last ${bufferLength} in memory. Turn on the Save Replay Buffer hotkey to save it here.`
+            t('library.empty.bufferNoHotkey', { length: bufferLength })
           ),
-          action: saveHotkey ? undefined : { label: 'Set up hotkeys', section: 'hotkey-settings' },
+          action: saveHotkey
+            ? undefined
+            : { label: t('library.empty.setUpHotkeys'), section: 'hotkey-settings' },
         };
       case 'Clip':
         return {
-          title: 'No clips yet',
-          body: 'Open a recording, press Add Segment to mark the moment you want, then press Create Clip.',
+          title: t('library.empty.noClips'),
+          body: t('library.empty.clipsGuide'),
         };
       case 'Highlight':
         if (!settings.enableAi) {
           return {
-            title: 'Highlights are off',
-            body: 'Turn them on to join the kills and goals from a match into one video.',
-            action: { label: 'Open highlight settings', section: 'highlight-settings' },
+            title: t('library.empty.highlightsOff'),
+            body: t('library.empty.highlightsOffGuide'),
+            action: {
+              label: t('library.empty.openHighlightSettings'),
+              section: 'highlight-settings',
+            },
           };
         }
         return {
-          title: 'No highlights yet',
+          title: t('library.empty.noHighlights'),
           body: settings.autoGenerateHighlights
-            ? "In supported games, Segra bookmarks your kills and goals and joins them into one video when the recording ends. You can also choose Create Highlight in a session's menu."
-            : "Choose Create Highlight in a session's menu to join its kills and goals into one video.",
+            ? t('library.empty.highlightsAutoOn')
+            : t('library.empty.highlightsAutoOff'),
         };
     }
   })();

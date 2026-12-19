@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import Button from '../Button';
 import { useAppState } from '../../Context/AppStateContext';
+import { t } from '../../i18n';
 
 const COMMAND = 'sudo usermod -aG input $USER';
 
@@ -11,6 +12,11 @@ export default function InputGroupWarning() {
   const [copied, setCopied] = useState(false);
   if (!hotkeysNeedInputGroup) return null;
 
+  // The sentence template keeps a {command} slot so the code element stays inline.
+  const [messageBeforeCommand, messageAfterCommand] = t(
+    'settingsRecording.inputGroup.message',
+  ).split('{command}');
+
   return (
     <div
       className="bg-warning/10 border border-warning rounded-lg px-4 py-3 text-warning text-sm flex items-center gap-3"
@@ -18,11 +24,11 @@ export default function InputGroupWarning() {
     >
       <TriangleAlert className="h-5 w-5 shrink-0" />
       <span className="min-w-0 flex-1">
-        Hotkeys only work while a game is focused. To use them everywhere, run{' '}
+        {messageBeforeCommand}
         <code className="font-mono bg-base-300 rounded px-1.5 py-0.5 text-base-content">
           {COMMAND}
-        </code>{' '}
-        in a terminal, then log out and back in.
+        </code>
+        {messageAfterCommand}
       </span>
       <Button
         variant="primary"
@@ -33,7 +39,7 @@ export default function InputGroupWarning() {
           setCopied(true);
         }}
       >
-        {copied ? 'Copied' : 'Copy'}
+        {copied ? t('settingsRecording.inputGroup.copied') : t('settingsRecording.inputGroup.copy')}
       </Button>
     </div>
   );

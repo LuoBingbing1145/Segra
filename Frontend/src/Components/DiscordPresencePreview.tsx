@@ -4,6 +4,7 @@ import { useAppState } from '../Context/AppStateContext';
 import { useSettings } from '../Context/SettingsContext';
 import { gameIconSource } from '../Utils/GameIconSource';
 import segraLogo from '../assets/segra-logo.webp';
+import { t } from '../i18n';
 
 const FALLBACK_GAME = 'Counter-Strike 2';
 // Display recordings and unidentified imports are not games
@@ -61,7 +62,10 @@ export default function DiscordPresencePreview() {
   const icon = iconFailed
     ? null
     : gameIconSource(game, igdbId, gameList, gameSettings, airplaneMode);
-  const verb = recordingMode === 'Buffer' ? 'Clipping' : 'Recording';
+  const verb =
+    recordingMode === 'Buffer'
+      ? t('settingsGames.discordPreview.clipping')
+      : t('settingsGames.discordPreview.recording');
 
   return (
     <div
@@ -70,7 +74,7 @@ export default function DiscordPresencePreview() {
       aria-hidden="true"
     >
       <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-semibold">Playing</span>
+        <span className="text-xs font-semibold">{t('settingsGames.discordPreview.playing')}</span>
         <Ellipsis size={18} style={{ color: MUTED }} />
       </div>
       <div className="flex items-center gap-3">
@@ -101,7 +105,9 @@ export default function DiscordPresencePreview() {
           )}
         </div>
         <div className="min-w-0 text-sm leading-snug">
-          <div className="font-semibold text-white truncate">{game} with Segra</div>
+          <div className="font-semibold text-white truncate">
+            {t('settingsGames.discordPreview.withSegra', { game })}
+          </div>
           <div className="truncate">
             {verb} {game}
           </div>

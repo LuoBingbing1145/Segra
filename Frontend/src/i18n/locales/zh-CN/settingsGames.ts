@@ -1,0 +1,131 @@
+/** 设置 - 游戏：游戏检测、游戏集成与自定义游戏。 */
+export const settingsGames = {
+  // 游戏检测
+  'settingsGames.detection.title': '游戏录制与覆盖设置',
+  'settingsGames.detection.description':
+    '你录制的游戏会自动显示在这里。选择一个游戏即可更改它的录制设置或是否录制。只有当 Segra 无法自行录制某个游戏时，才需要在下方添加它。',
+  'settingsGames.detection.autoRecord': '自动录制游戏',
+  'settingsGames.detection.autoRecordDesc':
+    '游戏启动时自动开始录制。设置为“始终”的游戏和手动录制不受影响。',
+  'settingsGames.detection.addGame': '添加游戏',
+  'settingsGames.detection.searchPlaceholder': '搜索要录制的游戏…',
+  'settingsGames.detection.addCustom': '添加自定义游戏',
+  'settingsGames.detection.noCatalogMatch': '目录中没有匹配的游戏。',
+  'settingsGames.detection.empty':
+    '还没有任何游戏。你录制的游戏会显示在这里，也可以在上方搜索添加。',
+  'settingsGames.detection.removeConfirmTitle': '移除游戏设置？',
+  'settingsGames.detection.removeConfirmDesc':
+    '移除 {name} 及其所有录制覆盖设置？现有录制不会被删除。',
+  'settingsGames.detection.removeConfirmAction': '移除',
+  'settingsGames.gameCard.removeAria': '移除 {name}',
+  // 覆盖设置摘要
+  'settingsGames.overrides.default': '默认设置',
+  'settingsGames.overrides.notRecorded': '不录制',
+  'settingsGames.overrides.more': '另有 {count} 项',
+  'settingsGames.overrides.count': '{count} 项覆盖设置',
+  // 自动录制选项
+  'settingsGames.record.auto': '自动',
+  'settingsGames.record.autoDesc': '跟随“自动录制游戏”设置',
+  'settingsGames.record.always': '始终',
+  'settingsGames.record.alwaysDesc': '即使自动录制已关闭也会录制',
+  'settingsGames.record.never': '从不',
+  'settingsGames.record.neverDesc': '仅在手动开始录制时录制',
+  // 录制模式
+  'settingsGames.mode.hybrid': '混合模式',
+  'settingsGames.mode.session': '场次录制',
+  'settingsGames.mode.buffer': '回放缓冲',
+  // 画质预设
+  'settingsGames.preset.manualConfig': '手动配置',
+  // 游戏详情面板
+  'settingsGames.panel.executables': '{count} 个可执行文件',
+  'settingsGames.panel.automaticRecording': '自动录制',
+  'settingsGames.panel.autoDesc': '此游戏启动时 Segra 是否开始录制。“自动录制游戏”目前{status}。',
+  'settingsGames.panel.statusOn': '已开启',
+  'settingsGames.panel.statusOff': '已关闭',
+  'settingsGames.panel.recordingQuality': '录制画质',
+  'settingsGames.panel.recordingQualityDesc': '覆盖此游戏的分辨率、帧率和码率。',
+  'settingsGames.panel.recordingMode': '录制模式',
+  'settingsGames.panel.recordingModeDesc': '覆盖此游戏的录制方式：场次录制、回放缓冲，或两者兼有。',
+  'settingsGames.panel.bufferDuration': '缓冲时长',
+  'settingsGames.panel.bufferMaxSize': '缓冲最大容量',
+  'settingsGames.unit.seconds': '秒',
+  'settingsGames.panel.discardTitle': '丢弃没有标记的场次',
+  'settingsGames.panel.discardDesc': '覆盖此游戏的场次在没有手动标记时是否丢弃。',
+  'settingsGames.panel.discardCheckbox': '丢弃没有手动标记的场次',
+  'settingsGames.panel.hdrTitle': 'HDR 录制',
+  'settingsGames.panel.hdrDesc':
+    '覆盖此游戏是否启用 HDR 录制（例如：某些游戏中 HDR 注入工具会破坏捕获，可为它们关闭此功能）。',
+  'settingsGames.panel.hdrCheckbox': '显示器支持时以 HDR 录制',
+  'settingsGames.panel.volumeTitle': '录制音量',
+  'settingsGames.panel.volumeDesc':
+    '覆盖此游戏捕获的游戏/系统音频音量，不会更改你在游戏内或 Windows 中的音量。',
+  'settingsGames.panel.paddingTitle': '精彩时刻留白',
+  'settingsGames.panel.paddingDesc': '覆盖此游戏中每个精彩时刻前后保留的秒数。',
+  'settingsGames.panel.paddingBefore': '精彩时刻前',
+  'settingsGames.panel.paddingAfter': '精彩时刻后',
+  // 画质覆盖编辑器
+  'settingsGames.quality.presetLow': '低画质',
+  'settingsGames.quality.presetStandard': '标准',
+  'settingsGames.quality.presetHigh': '高画质',
+  'settingsGames.quality.presetCustom': '自定义',
+  'settingsGames.quality.resolution': '分辨率',
+  'settingsGames.quality.frameRate': '帧率',
+  'settingsGames.quality.rateControl': '码率控制',
+  'settingsGames.quality.rateControlCbr': 'CBR（固定码率）',
+  'settingsGames.quality.rateControlVbr': 'VBR（可变码率）',
+  'settingsGames.quality.rateControlCrf': 'CRF（恒定速率因子）',
+  'settingsGames.quality.rateControlCqp': 'CQP（恒定量化参数）',
+  'settingsGames.quality.bitrate': '码率',
+  'settingsGames.quality.minBitrate': '最小码率',
+  'settingsGames.quality.maxBitrate': '最大码率',
+  'settingsGames.quality.crfValue': 'CRF 值',
+  'settingsGames.quality.cqLevel': 'CQ 级别',
+  'settingsGames.quality.videoEncoder': '视频编码器',
+  'settingsGames.quality.codec': '编解码器',
+  // 游戏集成
+  'settingsGames.integrations.title': '游戏集成',
+  'settingsGames.integrations.pending': '（下次录制时生效）',
+  'settingsGames.integrations.description':
+    '为支持的游戏启用自动事件检测。启用后，Segra 会在游戏过程中自动标记击杀、进球及其他事件。',
+  'settingsGames.integrations.beta': '测试版',
+  'settingsGames.integrations.overwatchBetaNote': '击杀和助攻仅在关闭色盲模式后可用。',
+  // 自定义游戏
+  'settingsGames.customGame.removeExeTitle': '移除可执行文件？',
+  'settingsGames.customGame.removeExeDesc': '要从这个自定义游戏中移除此可执行文件吗？',
+  'settingsGames.customGame.removeAction': '移除',
+  'settingsGames.customGame.runningApps': '正在运行的应用',
+  'settingsGames.customGame.refresh': '刷新',
+  'settingsGames.customGame.noRunningApps': '没有正在运行的应用。请先启动游戏，然后点击“刷新”。',
+  'settingsGames.customGame.loading': '加载中…',
+  'settingsGames.customGame.or': '或',
+  'settingsGames.customGame.selecting': '选择中…',
+  'settingsGames.customGame.browseExe': '浏览 .exe 文件',
+  'settingsGames.customGame.title': '添加自定义游戏',
+  'settingsGames.customGame.description':
+    '适用于 Segra 无法自行检测到的游戏。只要这些可执行文件之一在运行，Segra 就会录制该游戏。',
+  'settingsGames.customGame.nameLabel': '游戏名称',
+  'settingsGames.customGame.namePlaceholder': '输入游戏名称…',
+  'settingsGames.customGame.catalogMatch':
+    '与 Segra 游戏列表中的 {name} 匹配，因此会使用该游戏的图标和封面。',
+  'settingsGames.customGame.executables': '可执行文件',
+  'settingsGames.customGame.removeExeAria': '移除 {name}',
+  'settingsGames.customGame.addAnotherExe': '添加其他可执行文件',
+  'settingsGames.customGame.addGame': '添加游戏',
+  // Discord 状态预览
+  'settingsGames.discordPreview.playing': '正在玩',
+  'settingsGames.discordPreview.clipping': '正在剪辑',
+  'settingsGames.discordPreview.recording': '正在录制',
+  'settingsGames.discordPreview.withSegra': '{game} 搭配 Segra',
+  // Discord 状态提示弹窗
+  'settingsGames.discordPrompt.title': 'Discord 活动状态',
+  'settingsGames.discordPrompt.keepDisabled': '保持禁用',
+  'settingsGames.discordPrompt.description':
+    'Segra 现在可以在你的 Discord 个人资料上显示你正在录制的游戏。这也是支持 Segra 的一种方式，因为看到它的朋友可以找到这款应用。',
+  'settingsGames.discordPrompt.settingsHint': '之后你可以在“设置”的“偏好设置”中更改此选项。',
+  'settingsGames.discordPrompt.enable': '启用',
+  // 摄像头叠加层与开关
+  'settingsGames.webcam.dragToMove': '摄像头，拖动以移动',
+  'settingsGames.webcam.resize': '调整摄像头大小',
+  'settingsGames.webcam.show': '显示摄像头',
+  'settingsGames.webcam.hide': '隐藏摄像头',
+} as const;

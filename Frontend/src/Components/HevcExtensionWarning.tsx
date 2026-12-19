@@ -4,6 +4,7 @@ import { MorphIcon } from 'morphicons/react';
 import Button from './Button';
 import { useAppState } from '../Context/AppStateContext';
 import { sendMessageToBackend } from '../Utils/MessageUtils';
+import { t } from '../i18n';
 
 const HEVC_MIME_TYPE = 'video/mp4; codecs="hvc1.1.6.L120.90"';
 
@@ -53,7 +54,11 @@ export default function HevcExtensionWarning({
         sendMessageToBackend('InstallHevcExtension');
       }}
     >
-      {status === 'installed' ? 'Restart' : status === 'installing' ? 'Installing' : 'Install'}
+      {status === 'installed'
+        ? t('settingsLibrary.hevc.restart')
+        : status === 'installing'
+          ? t('settingsLibrary.hevc.installing')
+          : t('settingsLibrary.hevc.install')}
     </Button>
   );
 
@@ -71,12 +76,14 @@ export default function HevcExtensionWarning({
         />
         <div>
           <p className="font-semibold text-base-content">
-            {status === 'installed' ? 'Restart Segra to play this video' : "This video can't play"}
+            {status === 'installed'
+              ? t('settingsLibrary.hevc.player.restartToPlay')
+              : t('settingsLibrary.hevc.player.cantPlay')}
           </p>
           <p className="text-sm text-base-content/60 mt-1">
             {status === 'installed'
-              ? 'The HEVC Video Extension is installed.'
-              : "It's H.265, which needs Microsoft's HEVC Video Extension."}
+              ? t('settingsLibrary.hevc.installed')
+              : t('settingsLibrary.hevc.player.needs')}
           </p>
         </div>
         {actionButton}
@@ -97,8 +104,8 @@ export default function HevcExtensionWarning({
       />
       <span className="min-w-0 flex-1">
         {status === 'installed'
-          ? 'The HEVC Video Extension is installed. Restart Segra to play H.265 videos.'
-          : "H.265 videos need Microsoft's HEVC Video Extension to play in Segra."}
+          ? t('settingsLibrary.hevc.banner.installed')
+          : t('settingsLibrary.hevc.banner.needs')}
       </span>
       {actionButton}
     </div>

@@ -2,6 +2,7 @@ import { Crown } from 'lucide-react';
 import { useAiHighlights } from '../Context/AiHighlightsContext';
 import ContentPage from '../Components/ContentPage';
 import AiContentCard from '../Components/AiContentCard';
+import { t } from '../i18n';
 
 export default function Highlights() {
   const { aiProgress } = useAiHighlights();
@@ -16,7 +17,7 @@ export default function Highlights() {
     <ContentPage
       contentType="Highlight"
       sectionId="highlights"
-      title="Highlights"
+      title={t('library.page.highlights')}
       Icon={Crown}
       progressItems={aiProgress}
       isProgressVisible={Object.keys(aiProgress).length > 0}

@@ -7,6 +7,7 @@ import { useAppState } from '../Context/AppStateContext';
 import { useSettings } from '../Context/SettingsContext';
 import GameIcon from './GameIcon';
 import { getLiveThumbnail, setLiveThumbnail } from '../Utils/LiveThumbnails';
+import { t } from '../i18n';
 
 // The session being recorded; opening it plays a stream-copied snapshot of the file so far
 export default function LiveSessionCard({
@@ -94,7 +95,7 @@ export default function LiveSessionCard({
         {thumbnailUrl && (
           <img
             src={thumbnailUrl}
-            alt="thumbnail"
+            alt={t('cards.live.thumbnailAlt')}
             className={`w-full h-full object-contain select-none transition-opacity duration-200 ${thumbnailLoaded ? 'opacity-100' : 'opacity-0'}`}
             width={1600}
             height={900}
@@ -111,7 +112,7 @@ export default function LiveSessionCard({
         {showOpening && (
           <div className="absolute inset-0 bg-black/70 flex items-center justify-center gap-2 text-sm text-white">
             <span className="loading loading-spinner loading-xs" />
-            Opening...
+            {t('cards.live.opening')}
           </div>
         )}
       </figure>

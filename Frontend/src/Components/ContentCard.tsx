@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import { useSettings } from '../Context/SettingsContext';
 import { useAppState, usePatchContent } from '../Context/AppStateContext';
-import { BookmarkType, Content, includeInHighlight } from '../Models/types';
+import { BookmarkType, Content, MatchResult, includeInHighlight } from '../Models/types';
 import { sendMessageToBackend } from '../Utils/MessageUtils';
 import { openFileLocation, contentTypeToFolderName } from '../Utils/FileUtils';
 import { useModal } from '../Context/ModalContext';
@@ -38,8 +38,31 @@ import {
   matchResultBgClass,
   matchResultTextClass,
 } from '../Utils/MatchUtils';
+import { t, TranslationKey } from '../i18n';
 
 type VideoType = 'Session' | 'Buffer' | 'Clip' | 'Highlight';
+
+// 删除确认标题按内容类型映射；type 本身仍用于逻辑判断。
+const DELETE_TITLE_KEYS: Record<VideoType, TranslationKey> = {
+  Session: 'library.deleteTitle.session',
+  Buffer: 'library.deleteTitle.buffer',
+  Clip: 'library.deleteTitle.clip',
+  Highlight: 'library.deleteTitle.highlight',
+};
+
+// Win/Loss/Draw 是数据枚举值，只在显示时映射为中文。
+const MATCH_RESULT_KEYS: Record<MatchResult, TranslationKey> = {
+  Win: 'library.matchResult.win',
+  Loss: 'library.matchResult.loss',
+  Draw: 'library.matchResult.draw',
+};
+
+// "Manual Recording" 与 "Unknown" 是存储/比较用的标识，仅在显示时翻译。
+const localizeGameName = (game: string): string => {
+  if (game === 'Manual Recording') return t('library.game.manualRecording');
+  if (game === 'Unknown') return t('library.game.unknown');
+  return game;
+};
 
 // Content keys (type:fileName) present at the first populated list. Anything absent afterwards
 // appeared while the app was open and is the only kind whose thumbnail animates in.
@@ -366,14 +389,16 @@ export default function ContentCard({
       Id: content!.id,
     };
 
-    const displayName = content!.title || content!.game || content!.fileName;
+    const displayName = content!.title || localizeGameName(content!.game) || content!.fileName;
     confirmDelete({
-      title: `Delete ${type.toLowerCase()}?`,
+      title: t(DELETE_TITLE_KEYS[type]),
       description: (
         <>
-          Are you sure you want to permanently delete <strong>{displayName}</strong>?
+          {t('library.deleteConfirm.before')}
+          <strong>{displayName}</strong>
+          {t('library.deleteConfirm.after')}
           <br />
-          <span className="text-sm text-gray-400">This action cannot be undone.</span>
+          <span className="text-sm text-gray-400">{t('library.deleteConfirm.irreversible')}</span>
         </>
       ),
       onConfirm: () => sendMessageToBackend('DeleteContent', parameters),
@@ -482,7 +507,7 @@ export default function ContentCard({
             }}
           >
             <Upload size={20} />
-            <span>Upload</span>
+            <span>{t('library.card.menu.upload')}</span>
           </Button>
         </li>
       )}
@@ -498,7 +523,7 @@ export default function ContentCard({
             }}
           >
             <Copy size={20} />
-            <span>Copy</span>
+            <span>{t('library.card.menu.copy')}</span>
           </Button>
         </li>
       )}
@@ -516,10 +541,10 @@ export default function ContentCard({
             <Crown size={20} />
             <span>
               {isCreatingHighlight
-                ? 'Creating Highlight...'
+                ? t('library.card.menu.creatingHighlight')
                 : hasHighlightBookmarks
-                  ? 'Create Highlight'
-                  : 'No Highlights'}
+                  ? t('library.card.menu.createHighlight')
+                  : t('library.card.menu.noHighlights')}
             </span>
           </Button>
         </li>
@@ -533,7 +558,7 @@ export default function ContentCard({
           }}
         >
           <PenLine size={20} />
-          <span>Rename</span>
+          <span>{t('library.card.menu.rename')}</span>
         </Button>
       </li>
       <li>
@@ -545,7 +570,7 @@ export default function ContentCard({
           }}
         >
           <FolderOpen size={20} />
-          <span>Open File Location</span>
+          <span>{t('library.card.menu.openFileLocation')}</span>
         </Button>
       </li>
       {(type === 'Clip' || type === 'Highlight') && !content?.compressed && (
@@ -558,7 +583,7 @@ export default function ContentCard({
             }}
           >
             <Minimize2 size={20} />
-            <span>Compress</span>
+            <span>{t('library.card.menu.compress')}</span>
           </Button>
         </li>
       )}
@@ -571,7 +596,7 @@ export default function ContentCard({
           }}
         >
           <Trash2 size={20} />
-          <span>Delete</span>
+          <span>{t('library.card.menu.delete')}</span>
         </Button>
       </li>
     </>
@@ -617,7 +642,7 @@ export default function ContentCard({
         <img
           ref={thumbnailRef}
           src={thumbnailPath}
-          alt={'thumbnail'}
+          alt={t('library.card.thumbnailAlt')}
           className={`w-full h-full object-contain select-none ${liveThumbnail ? '' : 'transition-opacity duration-200'} ${thumbnailLoaded ? 'opacity-100' : 'opacity-0'}`}
           loading="lazy"
           width={1600}
@@ -662,7 +687,7 @@ export default function ContentCard({
                   <span
                     className={`shrink-0 font-bold uppercase tracking-wide ${matchResultTextClass[singleMatch.result]}`}
                   >
-                    {singleMatch.result}
+                    {t(MATCH_RESULT_KEYS[singleMatch.result])}
                   </span>
                 )}
                 {singleMatchHasTeamScore ? (
@@ -702,7 +727,7 @@ export default function ContentCard({
                     {text}
                   </span>
                 ))
-              : `${matches.length} matches`}
+              : t('library.card.matches', { count: matches.length })}
           </span>
         )}
         {manualBookmarkCount > 0 && (
@@ -721,7 +746,7 @@ export default function ContentCard({
           <span
             className={`absolute top-2 left-2 badge badge-primary badge-sm text-base-300 transition-opacity duration-200 ${isSelectionMode ? 'opacity-0' : 'opacity-90'}`}
           >
-            NEW
+            {t('library.card.newBadge')}
           </span>
         )}
         {migrationStatus && (
@@ -729,19 +754,21 @@ export default function ContentCard({
             {migrationStatus === 'moving' && (
               <span className="loading loading-spinner loading-xs" />
             )}
-            {migrationStatus === 'moving' ? 'Moving...' : 'Waiting to move'}
+            {migrationStatus === 'moving'
+              ? t('library.card.moving')
+              : t('library.card.waitingToMove')}
           </div>
         )}
         {currentCompressionProgress && (
           <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center">
             <p className="text-white text-sm mb-2">
               {currentCompressionProgress.status === 'compressing'
-                ? 'Compressing...'
+                ? t('library.card.compressing')
                 : currentCompressionProgress.status === 'done'
-                  ? 'Done!'
+                  ? t('library.card.compressDone')
                   : currentCompressionProgress.status === 'skipped'
-                    ? 'Skipped'
-                    : 'Error'}
+                    ? t('library.card.compressSkipped')
+                    : t('library.card.compressError')}
             </p>
             {currentCompressionProgress.status === 'compressing' && (
               <div className="w-2/3 h-1.5 bg-white/20 rounded-full overflow-hidden">
@@ -780,11 +807,11 @@ export default function ContentCard({
                 }}
                 onClick={(e) => e.stopPropagation()}
                 className="card-title !block truncate bg-transparent outline-none w-full min-w-0"
-                placeholder={content!.game || 'Untitled'}
+                placeholder={localizeGameName(content!.game) || t('library.card.untitled')}
               />
             ) : (
               <h2 className="card-title !block truncate min-w-0">
-                {content!.title || content!.game || 'Untitled'}
+                {content!.title || localizeGameName(content!.game) || t('library.card.untitled')}
               </h2>
             )}
           </div>
@@ -841,7 +868,7 @@ export default function ContentCard({
                   {killDeath.kills > 0 && (
                     <span
                       className="inline-flex items-center gap-1"
-                      aria-label={`${killDeath.kills} kills`}
+                      aria-label={t('library.card.killsAria', { count: killDeath.kills })}
                     >
                       <KillIcon
                         size={14}
@@ -854,7 +881,7 @@ export default function ContentCard({
                   {killDeath.showDeaths && (
                     <span
                       className="inline-flex items-center gap-1"
-                      aria-label={`${killDeath.deaths} deaths`}
+                      aria-label={t('library.card.deathsAria', { count: killDeath.deaths })}
                     >
                       <Skull
                         size={14}
@@ -867,7 +894,7 @@ export default function ContentCard({
                   {killDeath.goals > 0 && (
                     <span
                       className="inline-flex items-center gap-1"
-                      aria-label={`${killDeath.goals} goals`}
+                      aria-label={t('library.card.goalsAria', { count: killDeath.goals })}
                     >
                       <GoalIcon
                         size={14}

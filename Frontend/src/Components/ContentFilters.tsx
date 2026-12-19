@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ArrowUpDown, Clock, HardDrive, Timer, Gamepad2 } from 'lucide-react';
 import GameFilterDropdown from './GameFilterDropdown';
 import GameIcon from './GameIcon';
+import { t } from '../i18n';
 
 export type SortOption = 'newest' | 'oldest' | 'size' | 'duration' | 'game';
 
@@ -71,15 +72,15 @@ export default function ContentFilters({
   const getSortLabel = (option: SortOption): string => {
     switch (option) {
       case 'newest':
-        return 'Newest';
+        return t('library.sort.newest');
       case 'oldest':
-        return 'Oldest';
+        return t('library.sort.oldest');
       case 'size':
-        return 'Size';
+        return t('library.sort.size');
       case 'duration':
-        return 'Duration';
+        return t('library.sort.duration');
       case 'game':
-        return 'Game';
+        return t('library.sort.game');
     }
   };
 
@@ -89,7 +90,7 @@ export default function ContentFilters({
       label: (
         <GameLabel
           icon={<Gamepad2 size={18} className={ICON_CLASS} />}
-          name="All games"
+          name={t('library.filter.allGames')}
           count={totalCount}
         />
       ),
@@ -136,7 +137,7 @@ export default function ContentFilters({
               onClick={() => handleSortChange('newest')}
             >
               <Clock size={20} />
-              <span>Newest</span>
+              <span>{t('library.sort.newest')}</span>
             </a>
           </li>
           <li>
@@ -147,7 +148,7 @@ export default function ContentFilters({
               onClick={() => handleSortChange('oldest')}
             >
               <Clock size={20} />
-              <span>Oldest</span>
+              <span>{t('library.sort.oldest')}</span>
             </a>
           </li>
           <li>
@@ -158,7 +159,7 @@ export default function ContentFilters({
               onClick={() => handleSortChange('size')}
             >
               <HardDrive size={20} />
-              <span>Size</span>
+              <span>{t('library.sort.size')}</span>
             </a>
           </li>
           <li>
@@ -169,7 +170,7 @@ export default function ContentFilters({
               onClick={() => handleSortChange('duration')}
             >
               <Timer size={20} />
-              <span>Duration</span>
+              <span>{t('library.sort.duration')}</span>
             </a>
           </li>
           <li>
@@ -180,7 +181,7 @@ export default function ContentFilters({
               onClick={() => handleSortChange('game')}
             >
               <Gamepad2 size={20} />
-              <span>Game A–Z</span>
+              <span>{t('library.sort.gameAZ')}</span>
             </a>
           </li>
         </ul>

@@ -8,6 +8,7 @@ import DropdownSelect from '../DropdownSelect';
 import RangeSlider from '../RangeSlider';
 import { CloseButtonAction, Settings as SettingsType, StartupWindowMode } from '../../Models/types';
 import { useAppState } from '../../Context/AppStateContext';
+import { t } from '../../i18n';
 
 // Offsets in px from the Discord icon, fanning upward
 const DISCORD_HEARTS = [
@@ -50,59 +51,59 @@ export default function PreferencesSection({ settings, updateSettings }: Prefere
       key: 'showGameBackground',
       label: (
         <>
-          Show Game Covers <CloudBadge />
+          {t('settings.preferences.showGameCovers.label')} <CloudBadge />
         </>
       ),
-      description: 'Shows cover art on the recording card and the game integration cards.',
+      description: t('settings.preferences.showGameCovers.description'),
     },
     {
       key: 'showLiveSessionCard',
-      label: 'Show Session Being Recorded',
-      description:
-        'Shows the session being recorded first in Full Sessions so you can watch and clip it before the recording stops.',
+      label: t('settings.preferences.showLiveSessionCard.label'),
+      description: t('settings.preferences.showLiveSessionCard.description'),
     },
     {
       key: 'showAudioWaveformInTimeline',
-      label: 'Show Audio Waveform',
-      description: 'Draws the audio waveform along the video editor timeline.',
+      label: t('settings.preferences.showAudioWaveform.label'),
+      description: t('settings.preferences.showAudioWaveform.description'),
     },
     {
       key: 'showBookmarksInFullscreen',
-      label: 'Show Bookmarks in Fullscreen',
-      description: 'Shows bookmarks above the seek bar in the fullscreen video player.',
+      label: t('settings.preferences.showBookmarksInFullscreen.label'),
+      description: t('settings.preferences.showBookmarksInFullscreen.description'),
     },
     {
       key: 'showNewBadgeOnVideos',
-      label: 'Show New Badge',
+      label: t('settings.preferences.showNewBadge.label'),
       description: (
         <>
-          Marks sessions and replays from the last hour that you haven't opened yet with a
+          {t('settings.preferences.showNewBadge.description.before')}
           <span className="badge badge-primary badge-xs text-base-300 mx-1 align-middle relative -top-[1.5px]">
-            NEW
+            {t('settings.preferences.showNewBadge.badge')}
           </span>
-          badge.
+          {t('settings.preferences.showNewBadge.description.after')}
         </>
       ),
     },
     {
       key: 'confirmBeforeDeleting',
-      label: 'Confirm Before Deleting',
-      description: 'Asks before videos, recovered recordings or game paths are deleted.',
+      label: t('settings.preferences.confirmBeforeDeleting.label'),
+      description: t('settings.preferences.confirmBeforeDeleting.description'),
     },
     {
       key: 'showClipToolsOnClips',
-      label: 'Show Clip Tools on Clips and Highlights',
-      description:
-        'Shows the Create Clip and Add Segment buttons when watching a clip or highlight.',
+      label: t('settings.preferences.showClipTools.label'),
+      description: t('settings.preferences.showClipTools.description'),
     },
     {
       key: 'showVideoNavigation',
-      label: 'Show Previous and Next Video',
+      label: t('settings.preferences.showVideoNavigation.label'),
       description: (
         <>
-          Shows the <SkipBack className="inline w-3.5 h-3.5 align-[-2px]" aria-hidden="true" /> and{' '}
-          <SkipForward className="inline w-3.5 h-3.5 align-[-2px]" aria-hidden="true" /> buttons in
-          the video player to go to the previous or next video in the list.
+          {t('settings.preferences.showVideoNavigation.description.before')}{' '}
+          <SkipBack className="inline w-3.5 h-3.5 align-[-2px]" aria-hidden="true" />{' '}
+          {t('settings.preferences.showVideoNavigation.description.between')}{' '}
+          <SkipForward className="inline w-3.5 h-3.5 align-[-2px]" aria-hidden="true" />{' '}
+          {t('settings.preferences.showVideoNavigation.description.after')}
         </>
       ),
     },
@@ -111,17 +112,19 @@ export default function PreferencesSection({ settings, updateSettings }: Prefere
   return (
     <>
       <div className="p-4 bg-base-300 rounded-lg shadow-md border border-base-400">
-        <h2 className="text-xl font-semibold mb-4">App</h2>
+        <h2 className="text-xl font-semibold mb-4">{t('settings.preferences.app.title')}</h2>
         <div className="grid grid-cols-2 gap-4">
           <div className="form-control">
             <label className="label">
-              <span className="label-text text-base-content">Run on Startup</span>
+              <span className="label-text text-base-content">
+                {t('settings.preferences.runOnStartup')}
+              </span>
             </label>
             <DropdownSelect
               items={[
-                { value: 'Off', label: "Don't Start" },
-                { value: 'Minimized', label: 'Start Minimized' },
-                { value: 'Normal', label: 'Start as Normal Window' },
+                { value: 'Off', label: t('settings.preferences.startup.off') },
+                { value: 'Minimized', label: t('settings.preferences.startup.minimized') },
+                { value: 'Normal', label: t('settings.preferences.startup.normal') },
               ]}
               value={settings.runOnStartup ? settings.startupWindowMode : 'Off'}
               onChange={(val) =>
@@ -136,7 +139,9 @@ export default function PreferencesSection({ settings, updateSettings }: Prefere
           </div>
           <div className="form-control">
             <label className="label">
-              <span className="label-text text-base-content">Close Button</span>
+              <span className="label-text text-base-content">
+                {t('settings.preferences.closeButton')}
+              </span>
             </label>
             <DropdownSelect
               items={[
@@ -145,10 +150,10 @@ export default function PreferencesSection({ settings, updateSettings }: Prefere
                   // Linux has no tray; launching Segra again brings the window back
                   label:
                     appState.platform === 'linux'
-                      ? 'Keep Running in Background'
-                      : 'Minimize to Tray',
+                      ? t('settings.preferences.closeButton.keepRunning')
+                      : t('settings.preferences.closeButton.minimizeToTray'),
                 },
-                { value: 'Exit', label: 'Close App' },
+                { value: 'Exit', label: t('settings.preferences.closeButton.closeApp') },
               ]}
               value={settings.closeButtonAction}
               onChange={(val) => updateSettings({ closeButtonAction: val as CloseButtonAction })}
@@ -158,7 +163,7 @@ export default function PreferencesSection({ settings, updateSettings }: Prefere
 
         <label className="label mt-4">
           <span className="label-text text-base-content">
-            Sound Effects Volume
+            {t('settings.preferences.soundEffectsVolume')}
             {draggingSoundVolume !== null && ` (${Math.round(draggingSoundVolume * 100)}%)`}
           </span>
         </label>
@@ -205,7 +210,7 @@ export default function PreferencesSection({ settings, updateSettings }: Prefere
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 font-semibold">
-              Discord Rich Presence
+              {t('settings.preferences.discord.title')}
               <span className="relative inline-flex text-white">
                 <motion.span
                   key={discordBurst}
@@ -246,8 +251,7 @@ export default function PreferencesSection({ settings, updateSettings }: Prefere
               </span>
             </div>
             <div className="text-sm opacity-70 mt-0.5">
-              Shows the game you are recording on your Discord profile. It is one way to support
-              Segra, since friends who see it can find the app.
+              {t('settings.preferences.discord.description')}
             </div>
           </div>
         </label>
@@ -255,7 +259,7 @@ export default function PreferencesSection({ settings, updateSettings }: Prefere
       </div>
 
       <div className="p-4 bg-base-300 rounded-lg shadow-md border border-base-400">
-        <h2 className="text-xl font-semibold mb-4">Interface</h2>
+        <h2 className="text-xl font-semibold mb-4">{t('settings.preferences.interface.title')}</h2>
         <div className="grid grid-cols-2 gap-3">
           {interfaceToggles.map(({ key, label, description }) => (
             <label

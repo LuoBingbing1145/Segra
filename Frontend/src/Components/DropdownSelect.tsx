@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { t } from '../i18n';
 
 export interface DropdownItem {
   value: string;
@@ -30,7 +31,7 @@ export default function DropdownSelect({
   items,
   value,
   onChange,
-  placeholder = 'Select',
+  placeholder = t('settingsRecording.dropdown.placeholder'),
   buttonClassName,
   menuClassName,
   itemClassName = 'justify-start text-sm font-medium hover:bg-white/5 rounded-md transition-all duration-200 hover:pl-3.5',

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Content, ContentType, State } from '../../Models/types';
+import { t, TranslationKey } from '../../i18n';
 
 const TYPE_COLORS: Record<ContentType, string> = {
   Session: '#3987e5',
@@ -11,11 +12,11 @@ const TYPE_COLORS: Record<ContentType, string> = {
 
 const OTHER_COLOR = '#49515b';
 
-const TYPE_LABELS: Record<ContentType, string> = {
-  Session: 'Sessions',
-  Buffer: 'Buffers',
-  Clip: 'Clips',
-  Highlight: 'Highlights',
+const TYPE_LABEL_KEYS: Record<ContentType, TranslationKey> = {
+  Session: 'settingsLibrary.storageUsage.type.session',
+  Buffer: 'settingsLibrary.storageUsage.type.buffer',
+  Clip: 'settingsLibrary.storageUsage.type.clip',
+  Highlight: 'settingsLibrary.storageUsage.type.highlight',
 };
 
 const TYPE_ORDER: ContentType[] = ['Session', 'Buffer', 'Clip', 'Highlight'];
@@ -49,7 +50,9 @@ const formatGb = (value: number) => {
 // "E:/Segra" -> "Drive E:". Linux paths have no letter, so they fall back to "Disk".
 const driveLabel = (contentFolder: string) => {
   const match = /^([a-zA-Z]):/.exec(contentFolder.trim());
-  return match ? `Drive ${match[1].toUpperCase()}:` : 'Disk';
+  return match
+    ? t('settingsLibrary.storageUsage.drive', { letter: match[1].toUpperCase() })
+    : t('settingsLibrary.storageUsage.disk');
 };
 
 interface Segment {
@@ -94,7 +97,7 @@ export default function StorageUsageMeter({
 
     const byType = TYPE_ORDER.map((type) => ({
       key: type,
-      label: TYPE_LABELS[type],
+      label: t(TYPE_LABEL_KEYS[type]),
       color: TYPE_COLORS[type],
       gb:
         inside.filter((c) => c.type === type).reduce((sum, c) => sum + (c.fileSizeKb || 0), 0) /
@@ -105,9 +108,15 @@ export default function StorageUsageMeter({
     const tracked = byType.reduce((sum, s) => sum + s.gb, 0);
     const other = Math.max(0, usedGb - tracked);
 
-    return [...byType, { key: 'Other', label: 'Other', color: OTHER_COLOR, gb: other }].filter(
-      (s) => s.gb >= 0.01,
-    );
+    return [
+      ...byType,
+      {
+        key: 'Other',
+        label: t('settingsLibrary.storageUsage.other'),
+        color: OTHER_COLOR,
+        gb: other,
+      },
+    ].filter((s) => s.gb >= 0.01);
   }, [content, contentFolder, usedGb]);
 
   // Clips and highlights stay in the legend but only count toward the limit when not excluded
@@ -138,19 +147,26 @@ export default function StorageUsageMeter({
   return (
     <div className="rounded-lg border border-base-400 bg-base-200 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span className="font-medium text-base-content">Storage Usage</span>
+        <span className="font-medium text-base-content">
+          {t('settingsLibrary.storageUsage.title')}
+        </span>
         <span className="flex items-center gap-2 text-sm tabular-nums text-base-content/60">
           <span>
             {unlimited
-              ? `${formatGb(usedGb)} GB used`
-              : `${formatGb(countedGb)} GB of ${formatGb(storageLimitGb)} GB limit`}
+              ? t('settingsLibrary.storageUsage.used', { used: formatGb(usedGb) })
+              : t('settingsLibrary.storageUsage.usedOfLimit', {
+                  used: formatGb(countedGb),
+                  limit: formatGb(storageLimitGb),
+                })}
           </span>
           <span aria-hidden="true">·</span>
           <span className={`font-semibold ${isOverLimit ? 'text-error' : 'text-base-content/80'}`}>
             {isOverLimit && <AlertTriangle size={13} className="mr-1 inline-block align-[-2px]" />}
             {unlimited
-              ? 'No limit'
-              : `${Math.round(usedPercent)}%${isOverLimit ? ' over limit' : ''}`}
+              ? t('settingsLibrary.storageUsage.noLimit')
+              : isOverLimit
+                ? t('settingsLibrary.storageUsage.overLimit', { percent: Math.round(usedPercent) })
+                : `${Math.round(usedPercent)}%`}
           </span>
         </span>
       </div>
@@ -161,8 +177,11 @@ export default function StorageUsageMeter({
           role="img"
           aria-label={
             unlimited
-              ? `${formatGb(usedGb)} GB used, no storage limit`
-              : `${formatGb(countedGb)} GB used of a ${formatGb(storageLimitGb)} GB limit`
+              ? t('settingsLibrary.storageUsage.aria.usedNoLimit', { used: formatGb(usedGb) })
+              : t('settingsLibrary.storageUsage.aria.usedOfLimit', {
+                  used: formatGb(countedGb),
+                  limit: formatGb(storageLimitGb),
+                })
           }
         >
           {barSegments.map((s) => (
@@ -188,7 +207,8 @@ export default function StorageUsageMeter({
               />
               <span className="text-base-content/80">{s.label}</span>
               <span className="tabular-nums text-base-content/50">
-                {formatGb(s.gb)} GB{isExcluded(s.key) ? ' (not counted)' : ''}
+                {formatGb(s.gb)} GB
+                {isExcluded(s.key) ? t('settingsLibrary.storageUsage.notCounted') : ''}
               </span>
             </span>
           ))}
@@ -197,7 +217,9 @@ export default function StorageUsageMeter({
           <span className="flex items-center gap-2">
             <span className="size-2.5 shrink-0 rounded-[2px] border border-base-400 bg-base-400/35" />
             <span className="text-base-content/80">
-              {unlimited ? 'Free on drive' : 'Free in limit'}
+              {unlimited
+                ? t('settingsLibrary.storageUsage.freeOnDrive')
+                : t('settingsLibrary.storageUsage.freeInLimit')}
             </span>
             <span className="tabular-nums text-base-content/50">{formatGb(freeGb)} GB</span>
           </span>
@@ -207,11 +229,19 @@ export default function StorageUsageMeter({
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-base-400/50 pt-3 text-xs tabular-nums text-base-content/50">
         <span>
           {hasDriveSpace && driveTotalGb !== null
-            ? `${driveLabel(contentFolder)} ${formatGb(driveUsedGb)} GB used of ${formatGb(driveTotalGb)} GB`
-            : 'Checking drive space...'}
+            ? t('settingsLibrary.storageUsage.driveUsage', {
+                drive: driveLabel(contentFolder),
+                used: formatGb(driveUsedGb),
+                total: formatGb(driveTotalGb),
+              })
+            : t('settingsLibrary.storageUsage.checkingDrive')}
         </span>
         {/* The legend already shows the free space without a limit */}
-        {hasDriveSpace && !unlimited && <span>{formatGb(driveFreeGb)} GB free</span>}
+        {hasDriveSpace && !unlimited && (
+          <span>
+            {t('settingsLibrary.storageUsage.driveFree', { free: formatGb(driveFreeGb) })}
+          </span>
+        )}
       </div>
     </div>
   );

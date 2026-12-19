@@ -2,11 +2,28 @@ import { Fragment, useEffect, useRef } from 'react';
 import { MorphIcon } from 'morphicons/react';
 import { AudioLines, Headphones, Mic, VolumeX } from 'lucide';
 import type { AudioTrackType } from '../Models/types';
+import { t } from '../i18n';
 
 const TRACK_TYPE_ICONS = { mix: AudioLines, input: Mic, output: Headphones };
 
 export const AUDIO_TRACK_MENU_CLASS =
   'p-1.5 min-w-64 rounded-xl border border-white/10 bg-black/80 backdrop-blur-md shadow-xl';
+
+// Track names are stored as English metadata and used for matching clips, so only the display
+// text is localized here. Device names stay as the system reports them.
+function formatTrackName(name: string): string {
+  const base = name.replace(' (Default)', '');
+  if (base === 'Full Mix') return t('audio.track.fullMix');
+  const fallbackMatch = /^Audio Track (\d+)$/.exec(base);
+  if (fallbackMatch) return t('audio.track.fallback', { index: fallbackMatch[1] });
+  // Segra 生成的默认音轨名以英文存于元数据（用于与剪辑匹配），仅在此处做显示映射。
+  if (base === 'Game Audio') return t('audio.track.gameAudio');
+  if (base === 'Voice Chat') return t('audio.track.voiceChat');
+  if (base === 'Desktop Audio') return t('audio.track.desktopAudio');
+  if (base === 'Microphone') return t('audio.track.microphone');
+  if (base === 'Default Device') return t('audio.track.defaultDevice');
+  return base;
+}
 
 export interface AudioTrackMixerTrack {
   index: number;
@@ -70,7 +87,7 @@ export default function AudioTrackMixer({
                   onToggleMute(track.index);
                 }}
                 className={`flex items-center flex-1 gap-2 min-w-0 cursor-pointer transition-colors ${isMuted ? 'text-white/40 hover:text-white/70' : 'text-white'}`}
-                aria-label={isMuted ? 'Unmute track' : 'Mute track'}
+                aria-label={isMuted ? t('audio.mixer.unmuteTrack') : t('audio.mixer.muteTrack')}
                 aria-pressed={!isMuted}
               >
                 <MorphIcon
@@ -79,9 +96,7 @@ export default function AudioTrackMixer({
                   spring="snappy"
                   className={`shrink-0 ${isMuted ? '' : 'text-accent'}`}
                 />
-                <span className="text-sm truncate select-none">
-                  {track.name.replace(' (Default)', '')}
-                </span>
+                <span className="text-sm truncate select-none">{formatTrackName(track.name)}</span>
               </button>
               <div className="flex items-center gap-2 shrink-0">
                 <input

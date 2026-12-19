@@ -2,6 +2,7 @@ import { ReactNode, useCallback } from 'react';
 import ConfirmationModal from '../Components/ConfirmationModal';
 import { useModal } from '../Context/ModalContext';
 import { useSettings } from '../Context/SettingsContext';
+import { t } from '../i18n';
 
 interface DeleteConfirmationOptions {
   title?: string;
@@ -16,9 +17,9 @@ export function useDeleteConfirmation() {
 
   return useCallback(
     ({
-      title = 'Delete this item?',
+      title = t('misc.deleteConfirmation.title'),
       description,
-      confirmText = 'Delete',
+      confirmText = t('misc.deleteConfirmation.confirm'),
       onConfirm,
     }: DeleteConfirmationOptions) => {
       if (!settings.confirmBeforeDeleting) {

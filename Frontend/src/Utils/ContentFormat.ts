@@ -1,4 +1,5 @@
 import { BookmarkType, Content } from '../Models/types';
+import { t } from '../i18n';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -20,25 +21,30 @@ const daysAgo = (date: Date, now: Date) => {
   );
 };
 
-// timeStyle keeps each locale's own form: 00:19 in 24-hour locales, 12:19 AM in en-US
-export const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
-const shortWeekdayFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
-const dayMonthFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
-const dayMonthYearFormat = new Intl.DateTimeFormat(undefined, {
+// 界面固定为简体中文，日期与星期格式显式使用 zh-CN，避免系统语言为英文时出现英文月份/星期。
+export const timeFormat = new Intl.DateTimeFormat('zh-CN', { timeStyle: 'short' });
+const shortWeekdayFormat = new Intl.DateTimeFormat('zh-CN', { weekday: 'short' });
+const dayMonthFormat = new Intl.DateTimeFormat('zh-CN', { day: 'numeric', month: 'short' });
+const dayMonthYearFormat = new Intl.DateTimeFormat('zh-CN', {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
 });
 
-// "Yesterday, 22:55", "Sat, 21:04" or "14 Nov"
+// "昨天 22:55", "周六 21:04" or "14 Nov"
 export function formatCreatedAt(createdAt: string, now = new Date()): string {
   const date = new Date(createdAt);
   if (isNaN(date.getTime())) return '';
   const time = timeFormat.format(date);
   const days = daysAgo(date, now);
-  if (days <= 0) return `Today, ${time}`;
-  if (days === 1) return `Yesterday, ${time}`;
-  if (days < 7) return `${shortWeekdayFormat.format(date)}, ${time}`;
+  if (days <= 0) return t('misc.date.today', { time });
+  if (days === 1) return t('misc.date.yesterday', { time });
+  if (days < 7) {
+    return t('misc.date.weekdayTime', {
+      weekday: shortWeekdayFormat.format(date),
+      time,
+    });
+  }
   return date.getFullYear() === now.getFullYear()
     ? dayMonthFormat.format(date)
     : dayMonthYearFormat.format(date);
@@ -87,11 +93,13 @@ export function getKillDeathCount(content: Content): KillDeathCount | null {
   return { kills, deaths, goals, showDeaths: content.type !== 'Highlight' && kills + deaths > 0 };
 }
 
-// "45 seconds", "2 minutes" or "1 minute 30 seconds"
+// "45 秒", "2 分钟" or "1 分钟 30 秒"
 export function formatBufferLength(seconds: number): string {
-  if (seconds < 60) return `${seconds} seconds`;
+  if (seconds < 60) return t('misc.bufferLength.seconds', { seconds });
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
-  const minutesText = `${minutes} minute${minutes === 1 ? '' : 's'}`;
-  return rest === 0 ? minutesText : `${minutesText} ${rest} seconds`;
+  const minutesText = t('misc.bufferLength.minutes', { minutes });
+  return rest === 0
+    ? minutesText
+    : t('misc.bufferLength.minutesAndSeconds', { minutes, seconds: rest });
 }

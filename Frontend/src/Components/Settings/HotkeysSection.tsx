@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Settings as SettingsType, HotkeyAction } from '../../Models/types';
 import { sendMessageToBackend } from '../../Utils/MessageUtils';
 import { useAppState } from '../../Context/AppStateContext';
+import { t } from '../../i18n';
 interface HotkeysSectionProps {
   settings: SettingsType;
   updateSettings: (updates: Partial<SettingsType>) => void;
@@ -49,19 +50,19 @@ export const getKeyName = (keyCode: number): string => {
   if (keyCode >= 48 && keyCode <= 57) return String.fromCharCode(keyCode); // 0-9
   if (keyCode >= 65 && keyCode <= 90) return String.fromCharCode(keyCode); // A-Z
 
-  return keyMap[keyCode] || `Key(${keyCode})`;
+  return keyMap[keyCode] || t('settingsRecording.hotkeys.unknownKey', { code: keyCode });
 };
 
 const getActionLabel = (action: HotkeyAction): string => {
   switch (action) {
     case HotkeyAction.CreateBookmark:
-      return 'Create Bookmark';
+      return t('settingsRecording.hotkeys.action.createBookmark');
     case HotkeyAction.SaveReplayBuffer:
-      return 'Save Replay Buffer';
+      return t('settingsRecording.hotkeys.action.saveReplayBuffer');
     case HotkeyAction.ToggleRecording:
-      return 'Start / Stop Recording';
+      return t('settingsRecording.hotkeys.action.toggleRecording');
     case HotkeyAction.TogglePreview:
-      return 'Toggle Recording Preview';
+      return t('settingsRecording.hotkeys.action.togglePreview');
     default:
       return action;
   }
@@ -70,7 +71,7 @@ const getActionLabel = (action: HotkeyAction): string => {
 const getActionHint = (action: HotkeyAction): string | null => {
   switch (action) {
     case HotkeyAction.ToggleRecording:
-      return 'Records the focused game, or your display if no game is focused. Stops any active recording.';
+      return t('settingsRecording.hotkeys.action.toggleRecordingHint');
     default:
       return null;
   }
@@ -113,9 +114,11 @@ const getHeldModifiers = (e: KeyboardEvent, altGraphIsCtrlAlt: boolean): number[
 const formatKeys = (keys: number[]) => keys.map((key) => getKeyName(key)).join(' + ');
 
 const getCaptureLabel = (keys: number[]) => {
-  if (keys.length === 0) return 'Press Keys...';
+  if (keys.length === 0) return t('settingsRecording.hotkeys.pressKeys');
   // Modifiers alone are still waiting for the key they go with
-  return keys.every(isModifierKey) ? `${formatKeys(keys)} + ...` : formatKeys(keys);
+  return keys.every(isModifierKey)
+    ? t('settingsRecording.hotkeys.waitingForKeys', { keys: formatKeys(keys) })
+    : formatKeys(keys);
 };
 
 export default function HotkeysSection({ settings, updateSettings }: HotkeysSectionProps) {
@@ -221,7 +224,7 @@ export default function HotkeysSection({ settings, updateSettings }: HotkeysSect
       id="hotkey-settings"
       className="p-4 bg-base-300 rounded-lg shadow-md border border-base-400 scroll-mt-5"
     >
-      <h2 className="text-xl font-semibold mb-4">Hotkeys</h2>
+      <h2 className="text-xl font-semibold mb-4">{t('settingsRecording.hotkeys.title')}</h2>
       <div className="flex flex-col gap-3">
         {orderedHotkeys.map(({ hotkey, index }) => (
           <div

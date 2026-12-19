@@ -1,5 +1,12 @@
 import React, { useRef, useState, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
-import { Content, BookmarkType, Segment, Bookmark } from '../Models/types';
+import {
+  Content,
+  BookmarkType,
+  Segment,
+  Bookmark,
+  BookmarkSubtype,
+  MatchResult,
+} from '../Models/types';
 import { sendMessageToBackend } from '../Utils/MessageUtils';
 import { useSettings, useSettingsUpdater } from '../Context/SettingsContext';
 import { useAppState } from '../Context/AppStateContext';
@@ -51,6 +58,27 @@ import WebcamToggle from '../Components/WebcamToggle';
 import MatchTooltip from '../Components/MatchTooltip';
 import { formatMatchStat, getMatchImage, matchResultTextClass } from '../Utils/MatchUtils';
 import { getIconMapping } from '../Utils/BookmarkIcons';
+import { t, TranslationKey } from '../i18n';
+
+const BOOKMARK_TYPE_KEYS: Record<BookmarkType, TranslationKey> = {
+  [BookmarkType.Manual]: 'video.bookmark.type.manual',
+  [BookmarkType.Kill]: 'video.bookmark.type.kill',
+  [BookmarkType.Goal]: 'video.bookmark.type.goal',
+  [BookmarkType.Assist]: 'video.bookmark.type.assist',
+  [BookmarkType.Death]: 'video.bookmark.type.death',
+};
+
+const BOOKMARK_SUBTYPE_KEYS: Record<BookmarkSubtype, TranslationKey> = {
+  [BookmarkSubtype.Headshot]: 'video.bookmark.subtype.headshot',
+};
+
+const MATCH_RESULT_KEYS: Record<MatchResult, TranslationKey> = {
+  Win: 'video.match.result.win',
+  Loss: 'video.match.result.loss',
+  Draw: 'video.match.result.draw',
+};
+
+const bookmarkTypeLabel = (type: BookmarkType) => t(BOOKMARK_TYPE_KEYS[type]);
 
 // Converts time string in format "HH:MM:SS.mmm" to seconds
 const timeStringToSeconds = (timeStr: string): number => {
@@ -108,20 +136,17 @@ function TopInfoBar({ video }: { video: Content }) {
 
   const created = new Date(video.createdAt);
   const isValidDate = !isNaN(created.getTime());
-  const locale = Intl.DateTimeFormat().resolvedOptions().locale?.toLowerCase() || '';
-  const isUS = locale.includes('-us');
+  // 界面固定为简体中文：日期用中性数字格式 YYYY-MM-DD，时间使用 zh-CN 的 24 小时制。
   const createdDateStr = !isValidDate
     ? video.createdAt
-    : isUS
-      ? created.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' })
-      : `${created.getFullYear()}-${String(created.getMonth() + 1).padStart(2, '0')}-${String(created.getDate()).padStart(2, '0')}`;
+    : `${created.getFullYear()}-${String(created.getMonth() + 1).padStart(2, '0')}-${String(created.getDate()).padStart(2, '0')}`;
 
   const createdTimeStr = !isValidDate
     ? ''
-    : created.toLocaleTimeString(isUS ? 'en-US' : undefined, {
+    : created.toLocaleTimeString('zh-CN', {
         hour: '2-digit',
         minute: '2-digit',
-        hour12: isUS,
+        hour12: false,
       });
 
   return (
@@ -131,7 +156,7 @@ function TopInfoBar({ video }: { video: Content }) {
         size="xs"
         className="h-6 min-h-0 px-1"
         onClick={() => setSelectedVideo(null)}
-        aria-label="Back"
+        aria-label={t('video.back')}
       >
         <ArrowLeft className="w-4 h-4" />
       </Button>
@@ -334,10 +359,10 @@ export default function VideoComponent({ video }: { video: Content }) {
   }, [timelineAudioMenu?.visible]);
 
   // Clamp translation so the video remains at least partially visible
-  const clampTranslate = (t: { x: number; y: number }) => {
+  const clampTranslate = (position: { x: number; y: number }) => {
     const el = playerContainerRef.current;
     const vid = videoRef.current;
-    if (!el || !vid) return t;
+    if (!el || !vid) return position;
     const vw = el.clientWidth;
     const vh = el.clientHeight;
     const sw = vid.clientWidth * videoScaleRef.current;
@@ -369,8 +394,8 @@ export default function VideoComponent({ video }: { video: Content }) {
     }
 
     return {
-      x: Math.max(minX, Math.min(maxX, t.x)),
-      y: Math.max(minY, Math.min(maxY, t.y)),
+      x: Math.max(minX, Math.min(maxX, position.x)),
+      y: Math.max(minY, Math.min(maxY, position.y)),
     };
   };
 
@@ -794,10 +819,13 @@ export default function VideoComponent({ video }: { video: Content }) {
       // Per-segment audio mute/volume override
       const at = audioTracksRef.current;
       if (at.isMultiTrack) {
-        const t = vid.currentTime;
+        const playheadTime = vid.currentTime;
         const segs = segmentsRef.current;
         const activeSeg = segs.find(
-          (s) => s.fileName === videoFileNameRef.current && t >= s.startTime && t <= s.endTime,
+          (s) =>
+            s.fileName === videoFileNameRef.current &&
+            playheadTime >= s.startTime &&
+            playheadTime <= s.endTime,
         );
         const activeId = activeSeg?.id ?? null;
 
@@ -1083,8 +1111,8 @@ export default function VideoComponent({ video }: { video: Content }) {
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
-      const t = Math.min(elapsed / animDuration, 1);
-      const eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
+      const progress = Math.min(elapsed / animDuration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
 
       const currentZoom = startZoom + (targetZoom - startZoom) * eased;
 
@@ -1093,7 +1121,7 @@ export default function VideoComponent({ video }: { video: Content }) {
       wheelZoomRef.current = currentZoom;
       setZoom(currentZoom);
 
-      if (t < 1) {
+      if (progress < 1) {
         zoomAnimationRef.current = requestAnimationFrame(animate);
       }
     };
@@ -1351,15 +1379,15 @@ export default function VideoComponent({ video }: { video: Content }) {
       approxTickSpacing = totalPixels / (duration / majorTickInterval);
     }
     const majorTicks: number[] = [];
-    for (let t = majorTickInterval; t < duration; t += majorTickInterval) {
-      majorTicks.push(t);
+    for (let tick = majorTickInterval; tick < duration; tick += majorTickInterval) {
+      majorTicks.push(tick);
     }
     const minorTicks: number[] = [];
     const minorTicksPerMajor = 9;
     const minorInterval = majorTickInterval / minorTicksPerMajor;
-    for (let t = minorInterval; t < duration; t += minorInterval) {
-      if (Math.abs(t % majorTickInterval) < 0.0001) continue;
-      minorTicks.push(t);
+    for (let tick = minorInterval; tick < duration; tick += minorInterval) {
+      if (Math.abs(tick % majorTickInterval) < 0.0001) continue;
+      minorTicks.push(tick);
     }
     return { majorTicks, minorTicks };
   }, [duration, pixelsPerSecond]);
@@ -1671,7 +1699,7 @@ export default function VideoComponent({ video }: { video: Content }) {
     if ((e.buttons & 1) !== 1 && resizingSegmentId == null) return;
     const rect = scrollContainerRef.current.getBoundingClientRect();
     const pos = e.clientX - rect.left + scrollContainerRef.current.scrollLeft;
-    const t = pos / pixelsPerSecond;
+    const cursorTime = pos / pixelsPerSecond;
     // If no active resize yet, check if we should start (threshold)
     if (resizingSegmentId == null || !resizeDirection) {
       const cand = resizeCandidateRef.current;
@@ -1692,10 +1720,10 @@ export default function VideoComponent({ video }: { video: Content }) {
 
     let updatedSegment;
     if (activeDir === 'start') {
-      const newStart = Math.max(0, Math.min(t, seg.endTime - 0.1));
+      const newStart = Math.max(0, Math.min(cursorTime, seg.endTime - 0.1));
       updatedSegment = { ...seg, startTime: newStart };
     } else {
-      const newEnd = Math.min(duration, Math.max(t, seg.startTime + 0.1));
+      const newEnd = Math.min(duration, Math.max(cursorTime, seg.startTime + 0.1));
       updatedSegment = { ...seg, endTime: newEnd };
     }
     latestDraggedSegmentRef.current = updatedSegment;
@@ -1722,9 +1750,9 @@ export default function VideoComponent({ video }: { video: Content }) {
     if (playback && videoRef.current) {
       if (direction === 'start' && seg) {
         // Moving the start edge lands the playhead on the new start
-        const t = Math.max(0, Math.min(seg.startTime, duration));
-        videoRef.current.currentTime = t;
-        setCurrentTime(t);
+        const nextTime = Math.max(0, Math.min(seg.startTime, duration));
+        videoRef.current.currentTime = nextTime;
+        setCurrentTime(nextTime);
       } else if (direction != null) {
         // Moving the end edge leaves the playhead where it was
         videoRef.current.currentTime = playback.cursorTime;
@@ -1926,7 +1954,7 @@ export default function VideoComponent({ video }: { video: Content }) {
         onClick={handleCopyFile}
       >
         <MorphIcon icon={fileCopied ? Check : Copy} size={20} spring="snappy" />
-        <span>Copy</span>
+        <span>{t('video.copy')}</span>
       </Button>
       {copySizeOptions.length > 0 && (
         <div
@@ -1937,7 +1965,7 @@ export default function VideoComponent({ video }: { video: Content }) {
             variant="primary"
             size="sm"
             className={`h-10 hover:text-accent join-item px-2 ${compressCopyProgress !== null ? 'pointer-events-none' : ''}`}
-            aria-label="Copy as compressed file"
+            aria-label={t('video.copyCompressed')}
             aria-expanded={copyMenuOpen}
             onMouseDown={(e) => {
               e.preventDefault();
@@ -2149,8 +2177,11 @@ export default function VideoComponent({ video }: { video: Content }) {
     if (bookmarkIndex !== -1) {
       const bookmark = video.bookmarks[bookmarkIndex];
       confirmDelete({
-        title: 'Delete bookmark?',
-        description: `Delete the ${bookmark.type.toLowerCase()} bookmark at ${bookmark.time}? This action cannot be undone.`,
+        title: t('video.bookmark.deleteTitle'),
+        description: t('video.bookmark.deleteDescription', {
+          type: bookmarkTypeLabel(bookmark.type),
+          time: bookmark.time,
+        }),
         onConfirm: () => {
           video.bookmarks.splice(bookmarkIndex, 1);
 
@@ -2168,8 +2199,8 @@ export default function VideoComponent({ video }: { video: Content }) {
 
   const handleDeleteSegment = (segmentId: number) => {
     confirmDelete({
-      title: 'Delete segment?',
-      description: 'Remove this segment from the clip? This action cannot be undone.',
+      title: t('video.segment.deleteTitle'),
+      description: t('video.segment.deleteDescription'),
       onConfirm: () => removeSegment(segmentId),
     });
   };
@@ -2178,9 +2209,9 @@ export default function VideoComponent({ video }: { video: Content }) {
     if (segments.length === 0) return;
 
     confirmDelete({
-      title: 'Delete all segments?',
-      description: `Remove all ${segments.length} ${segments.length === 1 ? 'segment' : 'segments'} from the clip? This action cannot be undone.`,
-      confirmText: 'Delete all',
+      title: t('video.segment.deleteAllTitle'),
+      description: t('video.segment.deleteAllDescription', { count: segments.length }),
+      confirmText: t('video.segment.deleteAllConfirm'),
       onConfirm: clearAllSegments,
     });
   };
@@ -2299,9 +2330,9 @@ export default function VideoComponent({ video }: { video: Content }) {
                     step={0.01}
                     value={Math.min(currentTime, duration)}
                     onChange={(e) => {
-                      const t = parseFloat(e.target.value);
-                      setCurrentTime(t);
-                      if (videoRef.current) videoRef.current.currentTime = t;
+                      const seekTime = parseFloat(e.target.value);
+                      setCurrentTime(seekTime);
+                      if (videoRef.current) videoRef.current.currentTime = seekTime;
                     }}
                     onPointerUp={(e) => (e.currentTarget as HTMLInputElement).blur()}
                     onMouseUp={(e) => (e.currentTarget as HTMLInputElement).blur()}
@@ -2326,7 +2357,10 @@ export default function VideoComponent({ video }: { video: Content }) {
                           type="button"
                           onClick={() => seekToBookmark(bookmark)}
                           className="flex items-center justify-center w-[22px] h-[22px] rounded-full bg-[#EFAF2B] text-[#25272e] cursor-pointer pointer-events-auto"
-                          aria-label={`${bookmark.type} at ${bookmark.time}`}
+                          aria-label={t('video.bookmark.markerLabel', {
+                            type: bookmarkTypeLabel(bookmark.type),
+                            time: bookmark.time,
+                          })}
                         >
                           {React.createElement(
                             getIconMapping(video.igdbId)[bookmark.type] || Skull,
@@ -2347,7 +2381,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                     <button
                       onClick={handlePlayPause}
                       className={PLAYER_BUTTON_CLASS}
-                      aria-label={isPlaying ? 'Pause' : 'Play'}
+                      aria-label={isPlaying ? t('video.player.pause') : t('video.player.play')}
                     >
                       {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
                     </button>
@@ -2356,7 +2390,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                       <button
                         onClick={toggleMute}
                         className={PLAYER_BUTTON_CLASS}
-                        aria-label={isMuted ? 'Unmute' : 'Mute'}
+                        aria-label={isMuted ? t('video.player.unmute') : t('video.player.mute')}
                       >
                         <MorphIcon
                           icon={
@@ -2400,7 +2434,9 @@ export default function VideoComponent({ video }: { video: Content }) {
                                 key={type}
                                 onClick={() => toggleBookmarkType(type)}
                                 className={`flex items-center justify-center p-1.5 rounded-full cursor-pointer transition-colors hover:bg-white/15 ${isShown ? 'text-accent' : 'text-white/40 hover:text-white/70'}`}
-                                aria-label={`${type} bookmarks`}
+                                aria-label={t('video.bookmark.filterLabel', {
+                                  type: bookmarkTypeLabel(type),
+                                })}
                                 aria-pressed={isShown}
                               >
                                 {React.createElement(getIconMapping(video.igdbId)[type] || Skull, {
@@ -2423,7 +2459,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                         <button
                           onClick={() => setShowAudioTracks(!showAudioTracks)}
                           className={`${PLAYER_BUTTON_CLASS} ${showAudioTracks ? 'text-white bg-white/15' : ''}`}
-                          aria-label="Audio tracks"
+                          aria-label={t('video.player.audioTracks')}
                         >
                           <Headphones className="w-5 h-5" />
                         </button>
@@ -2454,7 +2490,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                       }}
                       disabled={videoScale <= 1}
                       className={PLAYER_BUTTON_CLASS}
-                      aria-label="Zoom out"
+                      aria-label={t('video.player.zoomOut')}
                     >
                       <ZoomOut className="w-5 h-5" />
                     </button>
@@ -2465,7 +2501,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                       }}
                       disabled={videoScale >= 4}
                       className={PLAYER_BUTTON_CLASS}
-                      aria-label="Zoom in"
+                      aria-label={t('video.player.zoomIn')}
                     >
                       <ZoomIn className="w-5 h-5" />
                     </button>
@@ -2474,7 +2510,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                         ref={speedButtonRef}
                         type="button"
                         className="flex items-center justify-center w-8 h-8 text-[13px] font-semibold tracking-tight whitespace-nowrap rounded-full text-white/90 cursor-pointer transition-colors hover:text-white hover:bg-white/15"
-                        aria-label="Change playback speed"
+                        aria-label={t('video.player.changeSpeed')}
                         aria-haspopup="menu"
                         aria-expanded={showSpeedMenu}
                         onClick={() => {
@@ -2520,7 +2556,11 @@ export default function VideoComponent({ video }: { video: Content }) {
                       onMouseUp={(e) => e.currentTarget.blur()}
                       onTouchEnd={(e) => e.currentTarget.blur()}
                       className={PLAYER_BUTTON_CLASS}
-                      aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+                      aria-label={
+                        isFullscreen
+                          ? t('video.player.exitFullscreen')
+                          : t('video.player.enterFullscreen')
+                      }
                     >
                       <MorphIcon
                         icon={isFullscreen ? Minimize : Maximize}
@@ -2567,7 +2607,18 @@ export default function VideoComponent({ video }: { video: Content }) {
                         exit={{ opacity: 0, scale: 0.5 }}
                         transition={{ duration: 0.1 }}
                         className="tooltip absolute bottom-0 transform -translate-x-1/2 cursor-pointer z-10 flex flex-col items-center text-[#25272e]"
-                        data-tip={`${bookmark.subtype ? `${bookmark.type} (${bookmark.subtype})` : bookmark.type} at ${formatTime(timeInSeconds)}`}
+                        data-tip={
+                          bookmark.subtype
+                            ? t('video.bookmark.tooltipWithSubtype', {
+                                type: bookmarkTypeLabel(bookmark.type),
+                                subtype: t(BOOKMARK_SUBTYPE_KEYS[bookmark.subtype]),
+                                time: formatTime(timeInSeconds),
+                              })
+                            : t('video.bookmark.tooltip', {
+                                type: bookmarkTypeLabel(bookmark.type),
+                                time: formatTime(timeInSeconds),
+                              })
+                        }
                         style={{ left: `${leftPos}px` }}
                         onClick={() => seekToBookmark(bookmark)}
                         onContextMenu={(e) => {
@@ -2676,7 +2727,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                         width >= 36 && (
                           <button
                             className={`absolute top-[4px] right-[8px] flex items-center justify-center w-5 h-5 rounded-full z-10 pointer-events-auto cursor-pointer transition-[opacity,color,background-color] bg-black/60 backdrop-blur-sm hover:bg-black/80 ${audioMenuOpen || customMix ? 'text-accent' : 'text-white/80 hover:text-white'} ${hoveredSegmentId === seg.id || audioMenuOpen || customMix ? 'opacity-100' : 'opacity-0'}`}
-                            aria-label="Segment audio"
+                            aria-label={t('video.segment.audio')}
                             onMouseDown={(e) => e.stopPropagation()}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -2719,12 +2770,12 @@ export default function VideoComponent({ video }: { video: Content }) {
                       <div
                         className="absolute top-0 -left-[7px] z-20 w-[14px] h-full bg-transparent cursor-col-resize pointer-events-auto"
                         onMouseDown={(e) => handleResizeMouseDown(e, seg.id, 'start')}
-                        aria-label="Resize segment start"
+                        aria-label={t('video.segment.resizeStart')}
                       />
                       <div
                         className="absolute top-0 -right-[7px] z-20 w-[14px] h-full bg-transparent cursor-col-resize pointer-events-auto"
                         onMouseDown={(e) => handleResizeMouseDown(e, seg.id, 'end')}
-                        aria-label="Resize segment end"
+                        aria-label={t('video.segment.resizeEnd')}
                       />
                     </div>
                   );
@@ -2750,7 +2801,9 @@ export default function VideoComponent({ video }: { video: Content }) {
                     // Without a result the match is named by its position instead
                     const lead = match.result
                       ? score
-                      : [`Match ${index + 1}`, score].filter(Boolean).join(' ');
+                      : [t('video.match.label', { index: index + 1 }), score]
+                          .filter(Boolean)
+                          .join(' ');
                     const matchImage = getMatchImage(video.igdbId, match);
                     return (
                       <div
@@ -2781,7 +2834,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                                 <span
                                   className={`font-semibold ${matchResultTextClass[match.result]}`}
                                 >
-                                  {match.result}
+                                  {t(MATCH_RESULT_KEYS[match.result])}
                                 </span>
                               )}
                               {lead && (
@@ -2855,7 +2908,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                     onClick={() => prev && setSelectedVideo(prev)}
                     disabled={!prev}
                     className="h-10 text-gray-300 btn btn-sm btn-secondary hover:text-accent join-item active:translate-none! disabled:text-gray-300/50"
-                    aria-label="Previous video"
+                    aria-label={t('video.player.previousVideo')}
                   >
                     <SkipBack className="w-5 h-5" />
                   </button>
@@ -2863,21 +2916,21 @@ export default function VideoComponent({ video }: { video: Content }) {
                 <button
                   onClick={() => skipTime(-5)}
                   className="h-10 text-gray-300 btn btn-sm btn-secondary hover:text-accent join-item active:translate-none!"
-                  aria-label="Back 5 seconds"
+                  aria-label={t('video.player.back5Seconds')}
                 >
                   <RotateCcw className="w-5 h-5" />
                 </button>
                 <button
                   onClick={handlePlayPause}
                   className="h-10 text-gray-300 btn btn-sm btn-secondary hover:text-accent join-item active:translate-none!"
-                  aria-label={isPlaying ? 'Pause' : 'Play'}
+                  aria-label={isPlaying ? t('video.player.pause') : t('video.player.play')}
                 >
                   {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
                 </button>
                 <button
                   onClick={() => skipTime(5)}
                   className="h-10 text-gray-300 btn btn-sm btn-secondary hover:text-accent join-item active:translate-none!"
-                  aria-label="Forward 5 seconds"
+                  aria-label={t('video.player.forward5Seconds')}
                 >
                   <RotateCw className="w-5 h-5" />
                 </button>
@@ -2886,7 +2939,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                     onClick={() => next && setSelectedVideo(next)}
                     disabled={!next}
                     className="h-10 text-gray-300 btn btn-sm btn-secondary hover:text-accent join-item active:translate-none! disabled:text-gray-300/50"
-                    aria-label="Next video"
+                    aria-label={t('video.player.nextVideo')}
                   >
                     <SkipForward className="w-5 h-5" />
                   </button>
@@ -2905,7 +2958,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                   )}
                 >
                   <Upload className="w-5 h-5" />
-                  <span>Upload</span>
+                  <span>{t('video.upload')}</span>
                 </Button>
               )}
               {(video.type === 'Clip' || video.type === 'Highlight') && copyButtons}
@@ -2920,11 +2973,9 @@ export default function VideoComponent({ video }: { video: Content }) {
                     <Clapperboard className="w-5 h-5" />
                     <span className="grid justify-items-start">
                       <span className="col-start-1 row-start-1 invisible" aria-hidden="true">
-                        Create Clips
+                        {t('video.createClip')}
                       </span>
-                      <span className="col-start-1 row-start-1">
-                        {clipOutputMode === 'separate' ? 'Create Clips' : 'Create Clip'}
-                      </span>
+                      <span className="col-start-1 row-start-1">{t('video.createClip')}</span>
                     </span>
                   </Button>
                   <Button
@@ -2934,7 +2985,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                     onClick={handleAddSegment}
                   >
                     <SquarePlus className="w-5 h-5" />
-                    <span>Add Segment</span>
+                    <span>{t('video.addSegment')}</span>
                   </Button>
                 </>
               )}
@@ -2951,7 +3002,9 @@ export default function VideoComponent({ video }: { video: Content }) {
                           key={type}
                           onClick={() => toggleBookmarkType(type)}
                           className={`btn btn-sm h-full btn-secondary border-none transition-colors join-item px-2 ${selectedBookmarkTypes.has(type) ? 'text-accent' : 'text-gray-300'}`}
-                          aria-label={`${type} bookmarks`}
+                          aria-label={t('video.bookmark.filterLabel', {
+                            type: bookmarkTypeLabel(type),
+                          })}
                           aria-pressed={selectedBookmarkTypes.has(type)}
                         >
                           {React.createElement(getIconMapping(video.igdbId)[type] || Skull, {
@@ -3021,7 +3074,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                 <div className="flex items-center justify-center pb-1">
                   <span
                     className="text-sm font-medium text-gray-300 opacity-50 tabular-nums"
-                    title="Total length of all segments"
+                    title={t('video.totalSegmentsLength')}
                   >
                     {formatTime(totalSegmentsDuration)}
                   </span>
@@ -3037,7 +3090,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                 disabled={segments.length === 0}
               >
                 <Trash2 className="w-4 h-4" />
-                <span>Clear</span>
+                <span>{t('video.clearSegments')}</span>
               </Button>
               <div
                 ref={segmentOptionsRef}
@@ -3047,7 +3100,7 @@ export default function VideoComponent({ video }: { video: Content }) {
                   variant="primary"
                   size="sm"
                   className="h-10 px-2.5 hover:text-accent"
-                  aria-label="Segment options"
+                  aria-label={t('video.segmentOptions')}
                   aria-expanded={segmentOptionsOpen}
                   onMouseDown={(e) => {
                     e.preventDefault();
@@ -3072,10 +3125,10 @@ export default function VideoComponent({ video }: { video: Content }) {
                         }
                         className="checkbox checkbox-sm checkbox-accent"
                       />
-                      Clear segments after clipping
+                      {t('video.clearSegmentsAfterClip')}
                     </label>
                   </li>
-                  <li className="menu-title px-2 pt-2 pb-1 text-xs">Clip output</li>
+                  <li className="menu-title px-2 pt-2 pb-1 text-xs">{t('video.clipOutput')}</li>
                   {(['combined', 'separate'] as const).map((mode) => (
                     <li key={mode}>
                       <label className="flex items-center gap-2 px-2! text-sm text-gray-300 hover:bg-transparent! active:bg-transparent!">
@@ -3086,7 +3139,9 @@ export default function VideoComponent({ video }: { video: Content }) {
                           onChange={() => setClipOutputMode(mode)}
                           className="radio radio-sm radio-accent"
                         />
-                        {mode === 'combined' ? 'Combined' : 'Separate'}
+                        {mode === 'combined'
+                          ? t('video.clipOutputCombined')
+                          : t('video.clipOutputSeparate')}
                       </label>
                     </li>
                   ))}
