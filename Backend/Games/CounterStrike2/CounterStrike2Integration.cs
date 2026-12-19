@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using Segra.Backend.App;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Games.CounterStrike2
 {
@@ -452,7 +453,7 @@ namespace Segra.Backend.Games.CounterStrike2
                 Directory.CreateDirectory(cfgDir);
                 File.WriteAllText(cfgPath, expectedContent);
                 Log.Information($"Created CS2 gamestate integration config at {cfgPath}");
-                _ = MessageService.ShowModal("Game integration", $"There has been an update to the CS2 integration. Please restart the game to apply the changes.", "warning");
+                _ = MessageService.ShowModal(GameStrings.GameIntegrationTitle, GameStrings.IntegrationUpdated("CS2"), "warning");
             }
             catch (Exception ex)
             {

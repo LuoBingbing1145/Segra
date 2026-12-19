@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Segra.Backend.Auth;
 using Segra.Backend.Core;
 using Segra.Backend.Games;
+using Segra.Backend.Localization;
 using Segra.Backend.Media;
 using Segra.Backend.Shared;
 using Segra.Backend.Platform;
@@ -952,7 +953,7 @@ namespace Segra.Backend.App
             (string? source, TimeSpan fileStart) = recording?.CurrentFile ?? (null, TimeSpan.Zero);
             if (recording == null || string.IsNullOrEmpty(source) || !File.Exists(source))
             {
-                await SendFrontendMessage("RecordingSnapshotFailed", new { message = "No session recording is in progress." });
+                await SendFrontendMessage("RecordingSnapshotFailed", new { message = MessageStrings.RecordingNotInProgress });
                 return;
             }
 
@@ -1015,8 +1016,8 @@ namespace Segra.Backend.App
             catch (Exception ex)
             {
                 Log.Error(ex, "Failed to open the session being recorded");
-                await SendFrontendMessage("RecordingSnapshotFailed", new { message = "Could not open the recording." });
-                await ShowModal("Could not open the recording", "The session being recorded could not be opened. Check the log for more details.", "error");
+                await SendFrontendMessage("RecordingSnapshotFailed", new { message = MessageStrings.RecordingOpenFailedMessage });
+                await ShowModal(MessageStrings.RecordingOpenFailedTitle, MessageStrings.RecordingOpenFailedDescription, "error");
             }
         }
 
@@ -1150,7 +1151,7 @@ namespace Segra.Backend.App
 
         private static async Task SetVideoLocationAsync()
         {
-            string? picked = await PlatformServices.Dialogs.PickFolderAsync("Select a folder to set as the video location.");
+            string? picked = await PlatformServices.Dialogs.PickFolderAsync(MessageStrings.SelectVideoLocationFolderPrompt);
             if (picked != null)
             {
                 string selectedPath = Shared.PathUtils.Normalize(picked);
@@ -1175,7 +1176,7 @@ namespace Segra.Backend.App
 
         private static async Task SetCacheLocationAsync()
         {
-            string? picked = await PlatformServices.Dialogs.PickFolderAsync("Select a folder for metadata, thumbnails, and waveforms.");
+            string? picked = await PlatformServices.Dialogs.PickFolderAsync(MessageStrings.SelectCacheFolderPrompt);
             if (picked != null)
             {
                 string selectedPath = Shared.PathUtils.Normalize(picked);
@@ -1245,7 +1246,7 @@ namespace Segra.Backend.App
         {
             try
             {
-                string? pickedFile = path ?? await PlatformServices.Dialogs.PickFileAsync("Select Game Executable", "Executable Files (*.exe)", "exe");
+                string? pickedFile = path ?? await PlatformServices.Dialogs.PickFileAsync(MessageStrings.SelectGameExecutableTitle, MessageStrings.ExecutableFilesFilterDescription, "exe");
 
                 if (pickedFile != null)
                 {
@@ -1285,7 +1286,7 @@ namespace Segra.Backend.App
             {
                 Log.Error($"Error selecting game executable: {ex.Message}");
                 await SendFrontendMessage("SelectedGameExecutable", new { paths = Array.Empty<string>() });
-                await ShowModal("Error", $"Failed to select game executable: {ex.Message}", "error");
+                await ShowModal(MessageStrings.ErrorModalTitle, MessageStrings.SelectGameExecutableError(ex.Message), "error");
             }
         }
     }

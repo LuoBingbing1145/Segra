@@ -2,6 +2,7 @@ using Serilog;
 using System.Text.Json;
 using Segra.Backend.App;
 using Segra.Backend.Core;
+using Segra.Backend.Localization;
 using Segra.Backend.Media;
 using Segra.Backend.Shared;
 using Segra.Backend.Core.Models;
@@ -45,10 +46,10 @@ namespace Segra.Backend.Recorder
 
                     string typeLabel = orphanedFile.Type switch
                     {
-                        Content.ContentType.Session => "Session Recording",
-                        Content.ContentType.Clip => "Clip",
-                        Content.ContentType.Highlight => "Highlight",
-                        Content.ContentType.Buffer => "Replay Buffer",
+                        Content.ContentType.Session => ObsStrings.RecoveryTypeSession,
+                        Content.ContentType.Clip => ObsStrings.RecoveryTypeClip,
+                        Content.ContentType.Highlight => ObsStrings.RecoveryTypeHighlight,
+                        Content.ContentType.Buffer => ObsStrings.RecoveryTypeReplayBuffer,
                         _ => orphanedFile.Type.ToString()
                     };
 
@@ -293,7 +294,7 @@ namespace Segra.Backend.Recorder
             catch (Exception ex)
             {
                 Log.Error($"Failed to recover file {orphanedFile.FileName}: {ex.Message}");
-                await SendProgress(100, "error", "Recovery failed");
+                await SendProgress(100, "error", ObsStrings.RecoveryFailed);
             }
         }
 

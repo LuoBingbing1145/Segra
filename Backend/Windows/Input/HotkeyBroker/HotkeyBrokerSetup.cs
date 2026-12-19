@@ -3,6 +3,7 @@ using Serilog;
 using Segra.Backend.App;
 using Segra.Backend.Core;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Windows.Input.HotkeyBroker
 {
@@ -51,7 +52,7 @@ namespace Segra.Backend.Windows.Input.HotkeyBroker
                 {
                     Log.Error("Hotkey broker install failed (exit code {ExitCode})", exitCode);
                     SetDeclinedVersion(HotkeyBrokerPaths.BundledVersion);
-                    await MessageService.ShowModal("Hotkey helper failed", HotkeyBrokerInstaller.DescribeExitCode(exitCode), "error");
+                    await MessageService.ShowModal(TrayStrings.HotkeyHelperFailedTitle, HotkeyBrokerInstaller.DescribeExitCode(exitCode), "error");
                 }
             }
             catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
@@ -63,7 +64,7 @@ namespace Segra.Backend.Windows.Input.HotkeyBroker
             {
                 Log.Error(ex, "Hotkey broker install failed");
                 SetDeclinedVersion(HotkeyBrokerPaths.BundledVersion);
-                await MessageService.ShowModal("Hotkey helper failed", ex.Message, "error");
+                await MessageService.ShowModal(TrayStrings.HotkeyHelperFailedTitle, ex.Message, "error");
             }
             finally
             {

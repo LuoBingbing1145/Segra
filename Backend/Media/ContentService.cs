@@ -7,6 +7,7 @@ using Segra.Backend.Games;
 using Segra.Backend.Shared;
 using Segra.Backend.Core.Models;
 using Segra.Backend.Windows.Storage;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Media
 {
@@ -823,7 +824,7 @@ namespace Segra.Backend.Media
             catch (Exception ex)
             {
                 Log.Error($"Error getting file size: {ex.Message}");
-                return ("Unknown", 0);
+                return (MediaStrings.FileSizeUnknown, 0);
             }
         }
 

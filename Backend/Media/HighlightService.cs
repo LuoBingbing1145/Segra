@@ -6,6 +6,7 @@ using System.Globalization;
 using Segra.Backend.Core.Models;
 using Segra.Backend.Games;
 using Segra.Backend.Windows.Storage;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Media
 {
@@ -39,12 +40,12 @@ namespace Segra.Backend.Media
                 if (highlightBookmarks.Count == 0)
                 {
                     Log.Information($"No highlight bookmarks found for: {content.FileName}");
-                    progressCallback?.Invoke(-1, "No highlight moments found in this session");
+                    progressCallback?.Invoke(-1, MediaStrings.NoHighlightMoments);
                     return;
                 }
 
                 Log.Information($"Found {highlightBookmarks.Count} bookmarks to include in highlight");
-                progressCallback?.Invoke(5, $"Found {highlightBookmarks.Count} moments");
+                progressCallback?.Invoke(5, MediaStrings.FoundHighlightMoments(highlightBookmarks.Count));
 
                 var (paddingBefore, paddingAfter) = GameSettingsService.ResolveHighlightPadding(content.GameExePath);
                 var segments = highlightBookmarks.Select(b => new TimeSegment
@@ -65,7 +66,7 @@ namespace Segra.Backend.Media
                 if (!File.Exists(inputFilePath))
                 {
                     Log.Error($"Input video file not found: {inputFilePath}");
-                    progressCallback?.Invoke(-1, "Source video not found");
+                    progressCallback?.Invoke(-1, MediaStrings.HighlightSourceNotFound);
                     return;
                 }
 
@@ -75,7 +76,7 @@ namespace Segra.Backend.Media
                 string outputFileName = $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.mp4";
                 string outputFilePath = PathUtils.Combine(outputFolder, outputFileName);
 
-                progressCallback?.Invoke(10, "Extracting clips...");
+                progressCallback?.Invoke(10, MediaStrings.ExtractingClips);
 
                 // Extract and concatenate segments using stream copy - preserve source audio track names
                 bool success = await ExtractAndConcatenateSegments(
@@ -89,23 +90,23 @@ namespace Segra.Backend.Media
                 if (!success || !File.Exists(outputFilePath))
                 {
                     Log.Error("Failed to create highlight video");
-                    progressCallback?.Invoke(-1, "Failed to create highlight");
+                    progressCallback?.Invoke(-1, MediaStrings.HighlightCreateFailed);
                     return;
                 }
 
                 // Ensure the output is fully flushed (matters for network drives) before reading it back.
                 await GeneralUtils.EnsureFileReady(outputFilePath);
 
-                progressCallback?.Invoke(92, "Creating metadata...");
+                progressCallback?.Invoke(92, MediaStrings.CreatingMetadata);
 
                 // Create metadata, thumbnail, and waveform.
                 // Highlights use stream-copy extract+concat, so they preserve the source's audio tracks.
                 string? highlightId = await ContentService.CreateMetadataFile(outputFilePath, Content.ContentType.Highlight, content.Game!, null, content.Title, igdbId: content.IgdbId, audioTrackNames: content.AudioTrackNames, audioTrackTypes: content.AudioTrackTypes, gameExePath: content.GameExePath);
 
-                progressCallback?.Invoke(95, "Creating thumbnail...");
+                progressCallback?.Invoke(95, MediaStrings.CreatingThumbnail);
                 await ContentService.CreateThumbnail(outputFilePath, Content.ContentType.Highlight, highlightId);
 
-                progressCallback?.Invoke(98, "Creating waveform...");
+                progressCallback?.Invoke(98, MediaStrings.CreatingWaveform);
                 await ContentService.CreateWaveformFile(outputFilePath, Content.ContentType.Highlight, highlightId);
 
                 // Load silently then await the state send before "Done" removes the loading card, so the
@@ -113,13 +114,13 @@ namespace Segra.Backend.Media
                 await SettingsService.LoadContentFromFolderIntoState(sendToFrontend: false);
                 await MessageService.SendStateToFrontend("Highlight created");
 
-                progressCallback?.Invoke(100, "Done");
+                progressCallback?.Invoke(100, MediaStrings.Done);
                 Log.Information($"Highlight created successfully: {outputFilePath}");
             }
             catch (Exception ex)
             {
                 Log.Error(ex, $"Error creating highlight for {contentId}");
-                progressCallback?.Invoke(-1, $"Error: {ex.Message}");
+                progressCallback?.Invoke(-1, MediaStrings.ErrorWithMessage(ex.Message));
             }
         }
 
@@ -168,7 +169,7 @@ namespace Segra.Backend.Media
                     string tempFile = PathUtils.Combine(Path.GetTempPath(), $"highlight_segment_{Guid.NewGuid()}.mp4");
                     double segmentDuration = segment.EndTime - segment.StartTime;
 
-                    progressCallback?.Invoke(processedDuration / totalDuration, $"Extracting clip {i + 1} of {segments.Count}");
+                    progressCallback?.Invoke(processedDuration / totalDuration, MediaStrings.ExtractingClipOf(i + 1, segments.Count));
 
                     var arguments = new List<string>
                     {
@@ -216,7 +217,7 @@ namespace Segra.Backend.Media
                     return false;
                 }
 
-                progressCallback?.Invoke(0.9, "Combining clips...");
+                progressCallback?.Invoke(0.9, MediaStrings.CombiningClips);
 
                 // If only one segment, just move it to output
                 if (tempFiles.Count == 1)
@@ -256,7 +257,7 @@ namespace Segra.Backend.Media
                 concatArguments.Add(outputFilePath);
                 await FFmpegService.RunSimple(concatArguments);
 
-                progressCallback?.Invoke(1.0, "Done");
+                progressCallback?.Invoke(1.0, MediaStrings.Done);
                 succeeded = File.Exists(outputFilePath);
                 return succeeded;
             }
@@ -264,7 +265,7 @@ namespace Segra.Backend.Media
             {
                 Log.Error(ffEx, "Error extracting and concatenating segments");
                 _ = MessageService.ShowModal(
-                    "Highlight creation failed",
+                    MediaStrings.HighlightCreateFailed,
                     FFmpegErrors.DescribeForUser(ffEx),
                     "error");
                 return false;

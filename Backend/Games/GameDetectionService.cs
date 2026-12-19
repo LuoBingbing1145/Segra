@@ -5,6 +5,7 @@ using System.Diagnostics;
 using Segra.Backend.Shared;
 using Segra.Backend.Recorder;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -492,7 +493,7 @@ namespace Segra.Backend.Games
             string gameName = ExtractGameName(exePath);
             string? coverImageId = GameUtils.GetCoverImageIdFromExePath(exePath);
 
-            AppState.Instance.PreRecording = new PreRecording { Game = gameName, Status = "Waiting to start", CoverImageId = coverImageId, Pid = pid, Exe = exePath };
+            AppState.Instance.PreRecording = new PreRecording { Game = gameName, Status = GameStrings.WaitingToStart, CoverImageId = coverImageId, Pid = pid, Exe = exePath };
 #if WINDOWS
             _ = Task.Run(() => OBSService.StartRecording(gameName, exePath, pid: pid));
 #else

@@ -4,6 +4,7 @@ using Segra.Backend.Core;
 using Segra.Backend.Platform;
 using Segra.Backend.Shared;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Media
 {
@@ -21,7 +22,7 @@ namespace Segra.Backend.Media
                 if (!File.Exists(filePath))
                 {
                     Log.Error($"File not found for clipboard compression: {filePath}");
-                    await MessageService.SendFrontendMessage("ClipboardCompressionProgress", new { filePath, progress = -1, status = "error", message = "File not found" });
+                    await MessageService.SendFrontendMessage("ClipboardCompressionProgress", new { filePath, progress = -1, status = "error", message = MediaStrings.CompressionFileNotFound });
                     return;
                 }
 
@@ -46,7 +47,7 @@ namespace Segra.Backend.Media
                 if (duration <= 0)
                 {
                     Log.Error($"Could not determine duration for clipboard compression: {filePath}");
-                    await MessageService.SendFrontendMessage("ClipboardCompressionProgress", new { filePath, progress = -1, status = "error", message = "Could not read video duration" });
+                    await MessageService.SendFrontendMessage("ClipboardCompressionProgress", new { filePath, progress = -1, status = "error", message = MediaStrings.CompressionCouldNotReadDuration });
                     return;
                 }
 
@@ -82,7 +83,7 @@ namespace Segra.Backend.Media
                     if (!File.Exists(outputPath))
                     {
                         Log.Error($"Clipboard compression failed for: {filePath}");
-                        await MessageService.SendFrontendMessage("ClipboardCompressionProgress", new { filePath, progress = -1, status = "error", message = "Compression failed" });
+                        await MessageService.SendFrontendMessage("ClipboardCompressionProgress", new { filePath, progress = -1, status = "error", message = MediaStrings.CompressionFailed });
                         return;
                     }
 
@@ -102,7 +103,7 @@ namespace Segra.Backend.Media
                 if (!success)
                 {
                     try { File.Delete(outputPath); } catch { }
-                    await MessageService.SendFrontendMessage("ClipboardCompressionProgress", new { filePath, progress = -1, status = "error", message = $"Could not compress under {maxSizeMb}MB" });
+                    await MessageService.SendFrontendMessage("ClipboardCompressionProgress", new { filePath, progress = -1, status = "error", message = MediaStrings.CompressUnderSizeFailed(maxSizeMb) });
                     return;
                 }
 
@@ -165,7 +166,7 @@ namespace Segra.Backend.Media
                 if (!File.Exists(tempOutputPath))
                 {
                     Log.Error($"Compression failed for: {filePath}");
-                    await MessageService.SendFrontendMessage("CompressionProgress", new { filePath, progress = -1, status = "error", message = "Compression failed" });
+                    await MessageService.SendFrontendMessage("CompressionProgress", new { filePath, progress = -1, status = "error", message = MediaStrings.CompressionFailed });
                     return;
                 }
 
@@ -176,7 +177,7 @@ namespace Segra.Backend.Media
                 {
                     Log.Information($"Compressed file is not smaller than original, keeping original");
                     File.Delete(tempOutputPath);
-                    await MessageService.SendFrontendMessage("CompressionProgress", new { filePath, progress = 100, status = "skipped", message = "Compressed file was not smaller" });
+                    await MessageService.SendFrontendMessage("CompressionProgress", new { filePath, progress = 100, status = "skipped", message = MediaStrings.CompressionNotSmaller });
                     return;
                 }
 

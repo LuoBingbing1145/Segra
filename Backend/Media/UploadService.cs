@@ -9,6 +9,7 @@ using System.Diagnostics;
 using Segra.Backend.Shared;
 using System.Net.Http.Headers;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Media
 {
@@ -161,7 +162,7 @@ namespace Segra.Backend.Media
                                 thumbnailPath,
                                 progress = 100,
                                 status = "processing",
-                                message = "Processing..."
+                                message = MediaStrings.UploadProcessing
                             });
                         }
                         else
@@ -174,7 +175,7 @@ namespace Segra.Backend.Media
                                 thumbnailPath,
                                 progress,
                                 status = "uploading",
-                                message = $"Uploading... {progress}%"
+                                message = MediaStrings.UploadingProgress(progress)
                             });
                         }
                     }
@@ -208,7 +209,7 @@ namespace Segra.Backend.Media
                     thumbnailPath,
                     progress = 0,
                     status = "uploading",
-                    message = "Starting upload..."
+                    message = MediaStrings.UploadStarting
                 });
 
                 var request = new HttpRequestMessage(HttpMethod.Post, "https://processing.segra.tv/upload")
@@ -232,7 +233,7 @@ namespace Segra.Backend.Media
                     fileName,
                     progress = 100,
                     status = "done",
-                    message = "Upload completed successfully"
+                    message = MediaStrings.UploadCompleted
                 });
 
                 var responseContent = await response.Content.ReadAsStringAsync();
@@ -311,7 +312,7 @@ namespace Segra.Backend.Media
                     fileName,
                     progress = 0,
                     status = "error",
-                    message = "Upload cancelled"
+                    message = MediaStrings.UploadCancelled
                 });
             }
             catch (Exception ex)
@@ -324,10 +325,10 @@ namespace Segra.Backend.Media
                 }
 
                 await MessageService.ShowModal(
-                    "Upload Error",
-                    "The upload failed.\n" + ex.Message,
+                    MediaStrings.UploadErrorTitle,
+                    MediaStrings.UploadFailedDescription(ex.Message),
                     "error",
-                    "Could not upload clip"
+                    MediaStrings.UploadClipSubtitle
                 );
 
                 await MessageService.SendFrontendMessage("UploadProgress", new

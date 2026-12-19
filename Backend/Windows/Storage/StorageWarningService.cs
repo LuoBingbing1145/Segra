@@ -2,6 +2,7 @@ using Serilog;
 using System.Text.Json;
 using Segra.Backend.App;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Windows.Storage
 {
@@ -122,12 +123,10 @@ namespace Segra.Backend.Windows.Storage
                     await MessageService.SendFrontendMessage("StorageWarning", new
                     {
                         warningId,
-                        title = "Storage Limit Warning",
-                        description = $"The selected folder contains {newFolderSizeGb:F2} GB of content, which exceeds your storage limit of {storageLimitGb} GB.\n\n" +
-                                     $"Older recordings may be automatically deleted to stay within the limit.\n\n" +
-                                     $"Do you want to use this folder anyway?",
-                        confirmText = "Use Folder",
-                        cancelText = "Cancel",
+                        title = TrayStrings.StorageLimitWarningTitle,
+                        description = TrayStrings.StorageLimitContentFolderDescription(newFolderSizeGb, storageLimitGb),
+                        confirmText = TrayStrings.StorageLimitUseFolder,
+                        cancelText = TrayStrings.StorageLimitCancel,
                         action = "contentFolder",
                         actionData = new { warningId }
                     });
@@ -189,16 +188,10 @@ namespace Segra.Backend.Windows.Storage
                     await MessageService.SendFrontendMessage("StorageWarning", new
                     {
                         warningId,
-                        title = "Storage Limit Warning",
-                        description = $"Importing these files ({totalImportSizeGb:F2} GB) will exceed your storage limit.\n\n" +
-                                     $"Current folder size: {currentFolderSizeGb:F2} GB\n" +
-                                     $"Files to import: {totalImportSizeGb:F2} GB\n" +
-                                     $"Projected total: {projectedSizeGb:F2} GB\n" +
-                                     $"Storage limit: {storageLimitGb} GB\n\n" +
-                                     $"Older recordings may be automatically deleted to make room.\n\n" +
-                                     $"Do you want to continue with the import?",
-                        confirmText = "Import Anyway",
-                        cancelText = "Cancel",
+                        title = TrayStrings.StorageLimitWarningTitle,
+                        description = TrayStrings.StorageLimitImportDescription(totalImportSizeGb, currentFolderSizeGb, projectedSizeGb, storageLimitGb),
+                        confirmText = TrayStrings.StorageLimitImportAnyway,
+                        cancelText = TrayStrings.StorageLimitCancel,
                         action = "import",
                         actionData = new { warningId }
                     });

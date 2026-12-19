@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Multi-target: the Windows TFM keeps WinForms/WinRT/DirectX; the plain net10.0 TFM
        builds for Linux. Windows-only source files and packages are gated by TFM below. -->
@@ -173,7 +173,7 @@
 
   <Target Name="BuildFrontendAssets" Inputs="@(FrontendSourceFiles)" Outputs="Resources\wwwroot\index.html">
     <Exec WorkingDirectory="Frontend" Command="npm ci" Condition="!Exists('Frontend\node_modules')" />
-    <Exec WorkingDirectory="Frontend" Command="npm run build" />
+    <Exec WorkingDirectory="Frontend" Command="npm run build" EnvironmentVariables="SEGRA_VERSION=$(Version)" />
     <MakeDir Directories="Resources\wwwroot" />
     <ItemGroup>
       <PackagedFrontendFiles Include="Resources\wwwroot\**\*" Exclude="Resources\wwwroot\.gitkeep" />

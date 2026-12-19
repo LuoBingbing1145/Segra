@@ -4,6 +4,7 @@ using Segra.Backend.Core;
 using Segra.Backend.Shared;
 using Segra.Backend.Core.Models;
 using Segra.Backend.Windows.Storage;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Media
 {
@@ -174,14 +175,14 @@ namespace Segra.Backend.Media
                 string contentFolder = Settings.Instance.ContentFolder;
                 if (string.IsNullOrWhiteSpace(contentFolder))
                 {
-                    await SendProgress(migrationId, string.Empty, 0, "error", 0, 0, message: "No recording path is configured.");
+                    await SendProgress(migrationId, string.Empty, 0, "error", 0, 0, message: MediaStrings.NoRecordingPathConfigured);
                     return;
                 }
 
                 var outside = GetContentOutsideRecordingPath(contentFolder);
                 if (outside.Count == 0)
                 {
-                    await SendProgress(migrationId, string.Empty, 100, "done", 0, 0, message: "Nothing to move.");
+                    await SendProgress(migrationId, string.Empty, 100, "done", 0, 0, message: MediaStrings.NothingToMove);
                     return;
                 }
 
@@ -196,11 +197,11 @@ namespace Segra.Backend.Media
                     Log.Warning("Content migration aborted: need {Need:F2} GB free, only {Free:F2} GB available.", needGb, freeGb);
 
                     await MessageService.ShowModal(
-                        "Not enough space",
-                        $"Moving these videos needs about {needGb:F1} GB free on the recording drive, but only {freeGb:F1} GB is available.\n\nFree up some space or pick a different recording path, then try again.",
+                        MediaStrings.NotEnoughSpaceTitle,
+                        MediaStrings.NotEnoughSpaceDescription(needGb, freeGb),
                         "error");
 
-                    await SendProgress(migrationId, string.Empty, 0, "error", 0, outside.Count, message: "Not enough free space.");
+                    await SendProgress(migrationId, string.Empty, 0, "error", 0, outside.Count, message: MediaStrings.NotEnoughFreeSpace);
                     return;
                 }
 
@@ -252,13 +253,12 @@ namespace Segra.Backend.Media
 
                 await SettingsService.LoadContentFromFolderIntoState(sendToFrontend: true);
 
-                string movedText = $"{succeeded} video{(succeeded == 1 ? string.Empty : "s")}";
                 string status = cancelled ? "cancelled" : failed == 0 ? "done" : "error";
                 string summary = cancelled
-                    ? $"Move cancelled. Moved {movedText}."
+                    ? MediaStrings.MigrationCancelled(succeeded)
                     : failed == 0
-                        ? $"Moved {movedText} to your recording path."
-                        : $"Moved {movedText}, {failed} could not be moved. See logs for details.";
+                        ? MediaStrings.MigrationCompleted(succeeded)
+                        : MediaStrings.MigrationPartiallyFailed(succeeded, failed);
 
                 await SendProgress(migrationId, string.Empty, 100, status, outside.Count, outside.Count, message: summary);
                 Log.Information("Content migration {Result}: {Succeeded} moved, {Failed} failed.", cancelled ? "cancelled" : "complete", succeeded, failed);
@@ -266,7 +266,7 @@ namespace Segra.Backend.Media
             catch (Exception ex)
             {
                 Log.Error(ex, "Unexpected error during content migration.");
-                await SendProgress(migrationId, string.Empty, 0, "error", 0, 0, message: "Migration failed unexpectedly.");
+                await SendProgress(migrationId, string.Empty, 0, "error", 0, 0, message: MediaStrings.MigrationFailedUnexpectedly);
             }
             finally
             {

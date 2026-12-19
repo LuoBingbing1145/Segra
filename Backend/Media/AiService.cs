@@ -2,6 +2,7 @@ using Serilog;
 using Segra.Backend.App;
 using Segra.Backend.Shared;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Media
 {
@@ -28,11 +29,11 @@ namespace Segra.Backend.Media
                 if (momentCount == 0)
                 {
                     Log.Information($"No highlight bookmarks found for: {content.FileName}");
-                    await SendProgress(highlightId, -1, "error", "No highlight moments found in this session", content);
+                    await SendProgress(highlightId, -1, "error", MediaStrings.NoHighlightMoments, content);
                     return;
                 }
 
-                await SendProgress(highlightId, 0, "processing", $"Found {momentCount} moments", content);
+                await SendProgress(highlightId, 0, "processing", MediaStrings.FoundHighlightMoments(momentCount), content);
 
                 await HighlightService.CreateHighlightFromBookmarks(contentId, async (progress, message) =>
                 {
@@ -45,7 +46,7 @@ namespace Segra.Backend.Media
                 Log.Error(ex, $"Error creating highlight for {contentId}");
                 if (content != null)
                 {
-                    await SendProgress(highlightId, -1, "error", $"Error: {ex.Message}", content);
+                    await SendProgress(highlightId, -1, "error", MediaStrings.ErrorWithMessage(ex.Message), content);
                 }
             }
         }

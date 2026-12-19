@@ -2,6 +2,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Platform.Windows
 {
@@ -52,36 +53,36 @@ namespace Segra.Backend.Platform.Windows
                 SetMenuInfo(menu, ref menuInfo);
 
                 // Opens Segra or brings it to the front; bold as the default (double-click) action
-                AppendMenu(menu, MF_STRING, Open, "Open Segra");
+                AppendMenu(menu, MF_STRING, Open, TrayStrings.TrayOpen);
                 SetMenuDefaultItem(menu, Open, 0);
                 SetItemBitmap(menu, Open, CreateIconBitmap(icon, iconSize), bitmaps);
                 if (recording || canStartRecording || canSaveReplay)
                     AppendMenu(menu, MF_SEPARATOR, 0, null);
                 if (recording)
                 {
-                    AppendMenu(menu, MF_STRING, StopRecording, "Stop recording");
+                    AppendMenu(menu, MF_STRING, StopRecording, TrayStrings.TrayStopRecording);
                     SetItemBitmap(menu, StopRecording, CreateDotBitmap(RecordingRed, iconSize), bitmaps);
                 }
                 else if (canStartRecording)
                 {
-                    AppendMenu(menu, MF_STRING, StartRecording, "Start display recording");
+                    AppendMenu(menu, MF_STRING, StartRecording, TrayStrings.TrayStartDisplayRecording);
                     SetItemBitmap(menu, StartRecording, CreateLucideBitmap(iconSize, glyphColor, DrawMonitor), bitmaps);
                 }
                 if (canSaveReplay)
                 {
-                    AppendMenu(menu, MF_STRING, SaveReplay, "Save replay");
+                    AppendMenu(menu, MF_STRING, SaveReplay, TrayStrings.TraySaveReplay);
                     SetItemBitmap(menu, SaveReplay, CreateLucideBitmap(iconSize, glyphColor, DrawHistory), bitmaps);
                 }
                 AppendMenu(menu, MF_SEPARATOR, 0, null);
                 // A native checkmark in the icon column
-                AppendMenu(menu, MF_STRING | (actions.IsAutoRecordGamesEnabled() ? MF_CHECKED : 0), ToggleAutoRecordGames, "Record games automatically");
+                AppendMenu(menu, MF_STRING | (actions.IsAutoRecordGamesEnabled() ? MF_CHECKED : 0), ToggleAutoRecordGames, TrayStrings.TrayRecordGamesAutomatically);
                 if (canResetWindowSize)
                 {
-                    AppendMenu(menu, MF_STRING, ResetWindowSize, "Reset window size");
+                    AppendMenu(menu, MF_STRING, ResetWindowSize, TrayStrings.TrayResetWindowSize);
                     SetItemBitmap(menu, ResetWindowSize, CreateLucideBitmap(iconSize, glyphColor, DrawMaximize), bitmaps);
                 }
                 AppendMenu(menu, MF_SEPARATOR, 0, null);
-                AppendMenu(menu, MF_STRING, Quit, "Quit Segra");
+                AppendMenu(menu, MF_STRING, Quit, TrayStrings.TrayQuit);
                 SetItemBitmap(menu, Quit, CreateLucideBitmap(iconSize, glyphColor, DrawX), bitmaps);
 
                 // Open upward from a bottom taskbar and downward from a top one

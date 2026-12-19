@@ -5,6 +5,7 @@ using System.Text.Json;
 using Velopack.Sources;
 using Segra.Backend.Shared;
 using Segra.Backend.Recorder;
+using Segra.Backend.Localization;
 using System.Net.Http.Headers;
 using System.Text.Json.Serialization;
 #if WINDOWS
@@ -191,7 +192,7 @@ namespace Segra.Backend.App
                     version: targetVersion,
                     progress: 0,
                     status: "downloading",
-                    message: $"Starting download of update to version {targetVersion}...");
+                    message: TrayStrings.UpdateDownloadStarting(targetVersion));
 
                 // Download and apply the update with progress reporting
                 Log.Information($"Installing update to version {targetVersion}");
@@ -205,7 +206,7 @@ namespace Segra.Backend.App
                     version: targetVersion,
                     progress: 100,
                     status: "ready",
-                    message: $"Update to version {targetVersion} is ready to install");
+                    message: TrayStrings.UpdateReadyToInstall(targetVersion));
 
                 StartAutoInstallTimer();
 
@@ -323,8 +324,8 @@ namespace Segra.Backend.App
             {
                 string status = progress < 100 ? "downloading" : "downloaded";
                 string message = progress < 100
-                    ? $"Downloading update: {progress}% complete"
-                    : "Download complete, preparing to install";
+                    ? TrayStrings.UpdateDownloadingProgress(progress)
+                    : TrayStrings.UpdateDownloadCompletePreparingInstall;
 
                 await SendUpdateProgressToFrontend(version, progress, status, message);
 
@@ -477,7 +478,7 @@ namespace Segra.Backend.App
 
                     string releaseNotes = !string.IsNullOrEmpty(release.Body)
                         ? release.Body
-                        : $"No release notes available for version {versionString}";
+                        : TrayStrings.NoReleaseNotesAvailable(versionString);
 
                     string base64Markdown = Convert.ToBase64String(Encoding.UTF8.GetBytes(releaseNotes));
 

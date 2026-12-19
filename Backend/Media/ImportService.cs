@@ -5,6 +5,7 @@ using Segra.Backend.Core;
 using Segra.Backend.Shared;
 using Segra.Backend.Core.Models;
 using Segra.Backend.Windows.Storage;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Media
 {
@@ -20,7 +21,7 @@ namespace Segra.Backend.Media
                 if (!parameters.TryGetProperty("sectionId", out JsonElement sectionIdElement))
                 {
                     Log.Error("sectionId not found in ImportFile parameters");
-                    await MessageService.ShowModal("Import Error", "Missing section ID parameter", "error");
+                    await MessageService.ShowModal(MediaStrings.ImportErrorTitle, MediaStrings.ImportMissingSectionId, "error");
                     return;
                 }
 
@@ -37,13 +38,13 @@ namespace Segra.Backend.Media
                         break;
                     default:
                         Log.Error($"Invalid sectionId: {sectionId}");
-                        await MessageService.ShowModal("Import Error", $"Invalid section ID: {sectionId}", "error");
+                        await MessageService.ShowModal(MediaStrings.ImportErrorTitle, MediaStrings.InvalidSectionId(sectionId), "error");
                         return;
                 }
 
                 // The platform dialog runs on its own thread (STA on Windows / zenity on Linux).
                 string[]? selectedFiles = await Platform.PlatformServices.Dialogs.PickFilesAsync(
-                    "Import MP4 Video Files", "MP4 Video Files (*.mp4)", "mp4");
+                    MediaStrings.ImportDialogTitle, MediaStrings.ImportDialogFilter, "mp4");
 
                 if (selectedFiles == null || selectedFiles.Length == 0)
                 {
@@ -72,11 +73,11 @@ namespace Segra.Backend.Media
                     {
                         id = importId,
                         progress = 0,
-                        fileName = "Import Failed",
+                        fileName = MediaStrings.ImportFailedStatus,
                         totalFiles = 0,
                         currentFileIndex = 0,
                         status = "error",
-                        message = $"Import process failed: {ex.Message}"
+                        message = MediaStrings.ImportProcessFailed(ex.Message)
                     });
                 }
                 catch (Exception msgEx)
@@ -84,7 +85,7 @@ namespace Segra.Backend.Media
                     Log.Warning($"Failed to send import error message: {msgEx.Message}");
                 }
 
-                await MessageService.ShowModal("Import Error", $"An error occurred during import: {ex.Message}", "error");
+                await MessageService.ShowModal(MediaStrings.ImportErrorTitle, MediaStrings.ImportErrorDescription(ex.Message), "error");
             }
         }
 
@@ -199,7 +200,7 @@ namespace Segra.Backend.Media
                         for (int t = 0; t < rawNames.Count; t++)
                         {
                             string? name = rawNames[t];
-                            audioTrackNames.Add(string.IsNullOrWhiteSpace(name) ? $"Track {t + 1}" : name!);
+                            audioTrackNames.Add(string.IsNullOrWhiteSpace(name) ? MediaStrings.AudioTrackName(t + 1) : name!);
                         }
                         Log.Information($"Detected {audioTrackNames.Count} audio tracks in {originalFileName}: {string.Join(", ", audioTrackNames)}");
                     }
@@ -291,7 +292,7 @@ namespace Segra.Backend.Media
                             totalFiles = selectedFiles.Length,
                             currentFileIndex = i + 1,
                             status = "error",
-                            message = $"Failed to import: {ex.Message}"
+                            message = MediaStrings.ImportFileFailed(ex.Message)
                         });
                     }
                     catch (Exception msgEx)
@@ -307,11 +308,11 @@ namespace Segra.Backend.Media
                 {
                     id = importId,
                     progress = 100,
-                    fileName = importedCount > 0 ? "Finished" : "Failed",
+                    fileName = importedCount > 0 ? MediaStrings.ImportFinishedStatus : MediaStrings.ImportAllFailedStatus,
                     totalFiles = selectedFiles.Length,
                     currentFileIndex = selectedFiles.Length,
                     status = importedCount > 0 ? "done" : "error",
-                    message = $"Completed: {importedCount} successful, {failedCount} failed"
+                    message = MediaStrings.ImportCompletedSummary(importedCount, failedCount)
                 });
             }
             catch (Exception msgEx)

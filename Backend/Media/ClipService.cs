@@ -7,6 +7,7 @@ using Segra.Backend.Shared;
 using System.Globalization;
 using Segra.Backend.Core.Models;
 using Segra.Backend.Windows.Storage;
+using Segra.Backend.Localization;
 using static Segra.Backend.Shared.GeneralUtils;
 
 namespace Segra.Backend.Media
@@ -42,7 +43,7 @@ namespace Segra.Backend.Media
                 if (segments == null || !segments.Any())
                 {
                     Log.Error("No segments provided.");
-                    await MessageService.SendFrontendMessage("ClipProgress", new { id, progress = -1, segments, error = "No segments provided" });
+                    await MessageService.SendFrontendMessage("ClipProgress", new { id, progress = -1, segments, error = MediaStrings.NoSegmentsProvided });
                     return;
                 }
 
@@ -50,7 +51,7 @@ namespace Segra.Backend.Media
                 if (totalDuration <= 0)
                 {
                     Log.Error("Total clip duration is zero or negative.");
-                    await MessageService.SendFrontendMessage("ClipProgress", new { id, progress = -1, segments, error = "Invalid clip duration" });
+                    await MessageService.SendFrontendMessage("ClipProgress", new { id, progress = -1, segments, error = MediaStrings.InvalidClipDuration });
                     return;
                 }
 
@@ -62,7 +63,7 @@ namespace Segra.Backend.Media
                 if (!FFmpegService.FFmpegExists())
                 {
                     Log.Error($"FFmpeg executable not found at path: {FFmpegService.GetFFmpegPath()}");
-                    await MessageService.SendFrontendMessage("ClipProgress", new { id, progress = -1, segments, error = "FFmpeg not found" });
+                    await MessageService.SendFrontendMessage("ClipProgress", new { id, progress = -1, segments, error = MediaStrings.FFmpegNotFound });
                     return;
                 }
 
@@ -142,7 +143,7 @@ namespace Segra.Backend.Media
                     if (!File.Exists(tempFileName))
                     {
                         Log.Error($"Failed to create temp clip file: {tempFileName}");
-                        throw new Exception($"Failed to extract clip from {segment.FileName}");
+                        throw new Exception(MediaStrings.FailedToExtractClip(segment.FileName));
                     }
 
                     processedDuration += clipDuration;
@@ -156,7 +157,7 @@ namespace Segra.Backend.Media
                 if (!tempClipFiles.Any())
                 {
                     Log.Error("No valid clips were extracted.");
-                    await MessageService.SendFrontendMessage("ClipProgress", new { id, progress = -1, segments, error = "No valid clips were extracted" });
+                    await MessageService.SendFrontendMessage("ClipProgress", new { id, progress = -1, segments, error = MediaStrings.NoValidClipsExtracted });
                     return;
                 }
 
@@ -254,7 +255,7 @@ namespace Segra.Backend.Media
                 {
                     if (!File.Exists(outputFilePath))
                     {
-                        throw new Exception("Failed to create final clip file");
+                        throw new Exception(MediaStrings.FailedToCreateFinalClip);
                     }
 
                     await EnsureFileReady(outputFilePath);
@@ -311,7 +312,7 @@ namespace Segra.Backend.Media
                     {
                         cardError = FFmpegErrors.Summarize(ffEx);
                         _ = MessageService.ShowModal(
-                            "Clip creation failed",
+                            MediaStrings.ClipCreationFailedTitle,
                             FFmpegErrors.DescribeForUser(ffEx),
                             "error");
                     }
@@ -364,17 +365,18 @@ namespace Segra.Backend.Media
                 if (!await CanMergeWithoutReencoding(sessions))
                 {
                     Log.Warning($"[Clip {id}] Sessions differ in video or audio format, not merging");
-                    await SendProgress(-1, "These sessions can't be merged without re-encoding");
+                    await SendProgress(-1, MediaStrings.MergeNeedsReencode);
                     return;
                 }
 
                 long neededBytes = sessions.Sum(s => new FileInfo(s.FilePath).Length);
                 if (StorageService.GetContentDriveFreeBytes() is long freeBytes && freeBytes < neededBytes)
                 {
-                    await SendProgress(-1, "Not enough free disk space");
+                    await SendProgress(-1, MediaStrings.NotEnoughDiskSpace);
+                    double neededGb = neededBytes / 1e9;
                     _ = MessageService.ShowModal(
-                        "Merge failed",
-                        $"The merged session needs about {neededBytes / 1e9:F1} GB of free space on the drive your recordings are saved to.",
+                        MediaStrings.MergeFailedTitle,
+                        MediaStrings.MergeNotEnoughSpace(neededGb),
                         "error");
                     return;
                 }
@@ -413,7 +415,7 @@ namespace Segra.Backend.Media
                 }
 
                 if (!File.Exists(outputFilePath))
-                    throw new Exception("Failed to create the merged session");
+                    throw new Exception(MediaStrings.FailedToCreateMergedSession);
                 await EnsureFileReady(outputFilePath);
                 await SendProgress(97);
 
@@ -460,7 +462,7 @@ namespace Segra.Backend.Media
                 if (ex is FFmpegException ffEx)
                 {
                     cardError = FFmpegErrors.Summarize(ffEx);
-                    _ = MessageService.ShowModal("Merge failed", FFmpegErrors.DescribeForUser(ffEx), "error");
+                    _ = MessageService.ShowModal(MediaStrings.MergeFailedTitle, FFmpegErrors.DescribeForUser(ffEx), "error");
                 }
                 await SendProgress(-1, cardError);
             }

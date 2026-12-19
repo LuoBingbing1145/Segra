@@ -10,6 +10,7 @@ using Segra.Backend.Core;
 using System.Diagnostics;
 using ObsKit.NET.Encoders;
 using Segra.Backend.Games;
+using Segra.Backend.Localization;
 using Segra.Backend.Media;
 using Segra.Backend.Shared;
 using Segra.Backend.Platform;
@@ -279,7 +280,7 @@ namespace Segra.Backend.Recorder
                 if (!await WaitForPriorSaveResolutionAsync(GetReplaySaveExpectedTimeout()))
                 {
                     Log.Warning("Cannot save replay buffer: a previous save is still unresolved.");
-                    await MessageService.ShowModal("Replay Save Failed", "A previous replay save is still being written. Try again once it finishes.", "error");
+                    await MessageService.ShowModal(ObsStrings.ReplaySaveFailedTitle, ObsStrings.ReplaySavePreviousPending, "error");
                     return false;
                 }
 
@@ -303,9 +304,9 @@ namespace Segra.Backend.Recorder
                 if (string.IsNullOrEmpty(savedPath))
                 {
                     ContentService.DeleteWebcamFile(webcamPath);
-                    string reason = request.FailureReason ?? "OBS did not confirm the replay was written. See the logs for details.";
+                    string reason = request.FailureReason ?? ObsStrings.ReplaySaveNotConfirmed;
                     Log.Error($"Replay buffer save failed: {reason}");
-                    await MessageService.ShowModal("Replay Save Failed", reason, "error");
+                    await MessageService.ShowModal(ObsStrings.ReplaySaveFailedTitle, reason, "error");
                     return false;
                 }
 
@@ -410,7 +411,7 @@ namespace Segra.Backend.Recorder
             // OBS never told us how the save ended, so its mux may still be writing; mark the
             // state indeterminate so the next save waits for it instead of arming a request
             // the old mux's 'saved' signal would resolve with the wrong file.
-            FailActiveReplaySave($"The replay was still being written after {backstop.TotalMinutes:F0} minutes.", obsSideStateUnknown: true);
+            FailActiveReplaySave(ObsStrings.ReplaySaveStillWriting(backstop.TotalMinutes), obsSideStateUnknown: true);
             return await signal;
         }
 
@@ -476,7 +477,7 @@ namespace Segra.Backend.Recorder
             {
                 if (_activeReplaySave != null && !_activeReplaySave.Signal.Task.IsCompleted)
                 {
-                    _activeReplaySave.FailureReason = $"OBS reported a write failure: {logLine}";
+                    _activeReplaySave.FailureReason = ObsStrings.ReplaySaveWriteFailure(logLine);
                     _activeReplaySave.Signal.TrySetResult(null);
                 }
                 else if (_previousSaveIndeterminate)
@@ -710,19 +711,19 @@ namespace Segra.Backend.Recorder
                 bool hookInUse = ex is UnauthorizedAccessException or IOException
                     && ex.Message.Contains("graphics-hook", StringComparison.OrdinalIgnoreCase);
                 await MessageService.ShowModal(
-                    "Recorder Error",
+                    ObsStrings.RecorderErrorTitle,
                     hookInUse
-                        ? "The recorder could not be updated because a game is still using the old capture hook. Please close all games, then restart Segra."
-                        : "The recorder installation failed. Please check your internet connection and try again. If you have any games running, please close them and restart Segra.",
+                        ? ObsStrings.RecorderUpdateBlockedByGame
+                        : ObsStrings.RecorderInstallFailed,
                     "error",
-                    hookInUse ? "Close your game and restart Segra" : "Could not install recorder"
+                    hookInUse ? ObsStrings.RecorderUpdateCloseGameSubtitle : ObsStrings.RecorderInstallFailedSubtitle
                 );
 #else
                 await MessageService.ShowModal(
-                    "Recorder not found",
-                    "Segra's Linux recorder needs OBS Studio's libraries (libobs). Install OBS with your package manager, for example:\n\n    sudo apt install obs-studio\n\nThen restart Segra.",
+                    ObsStrings.RecorderNotFoundTitle,
+                    ObsStrings.RecorderLinuxLibobsMissing,
                     "error",
-                    "OBS Studio not found"
+                    ObsStrings.ObsStudioNotFoundSubtitle
                 );
 #endif
                 AppState.Instance.HasLoadedObs = true;
@@ -832,10 +833,10 @@ namespace Segra.Backend.Recorder
             {
                 Log.Error($"Failed to initialize OBS: {ex.Message}");
                 await MessageService.ShowModal(
-                    "Recorder Error",
-                    "Failed to initialize the recorder. Please check the logs for more details.",
+                    ObsStrings.RecorderErrorTitle,
+                    ObsStrings.RecorderInitFailed,
                     "error",
-                    "Could not initialize recorder"
+                    ObsStrings.RecorderInitFailedSubtitle
                 );
                 AppState.Instance.HasLoadedObs = true;
             }
@@ -1179,7 +1180,7 @@ namespace Segra.Backend.Recorder
 
                 if (!videoLost)
                 {
-                    Task.Run(() => ShowModal("Recording failed", "Failed to start recording. Check the log for more details.", "error"));
+                    Task.Run(() => ShowModal(ObsStrings.RecordingFailedTitle, ObsStrings.RecordingStartFailed, "error"));
                     Task.Run(() => PlaySound("error"));
                 }
 
@@ -1253,11 +1254,11 @@ namespace Segra.Backend.Recorder
             List<StorageService.FullDrive> fullDrives = StorageService.GetFullDrives();
             if (!alwaysOn && fullDrives.Count > 0)
             {
-                string drivesText = string.Join(", ", fullDrives.Select(d => $"{d.Label} ({d.Root.TrimEnd('\\')}) only has {d.FreeGb:F1} GB free"));
+                string drivesText = string.Join("；", fullDrives.Select(d => ObsStrings.DriveFreeSpace(d.Label, d.Root.TrimEnd('\\'), d.FreeGb)));
                 Log.Error($"Cannot start recording, drive(s) below {StorageService.MinimumSystemFreeSpaceBytes / StorageService.BYTES_PER_GB} GB free: {drivesText}");
                 // Stop the game detection polling loop from retrying until the user switches foreground window
                 GameDetectionService.PreventRetryRecording = true;
-                Task.Run(() => ShowModal("Not enough disk space", $"Recording cannot start because {drivesText}. Free up some space and try again.", "error"));
+                Task.Run(() => ShowModal(ObsStrings.NotEnoughDiskSpaceTitle, ObsStrings.RecordingStartBlockedByDrives(drivesText), "error"));
                 Task.Run(() => PlaySound("error"));
                 AppState.Instance.PreRecording = null;
                 return false;
@@ -1274,7 +1275,7 @@ namespace Segra.Backend.Recorder
                 Log.Error($"Cannot start recording, recording drive low on space ({freeMb:F0} MB free, need {thresholdMb} MB for the configured bitrate).");
                 // Stop the game detection polling loop from retrying until the user switches foreground window
                 GameDetectionService.PreventRetryRecording = true;
-                Task.Run(() => ShowModal("Not enough disk space", $"Recording cannot start because the recording drive only has {freeMb:F0} MB free. Free up some space and try again.", "error"));
+                Task.Run(() => ShowModal(ObsStrings.NotEnoughDiskSpaceTitle, ObsStrings.RecordingStartDriveTooFull(freeMb), "error"));
                 Task.Run(() => PlaySound("error"));
                 AppState.Instance.PreRecording = null;
                 return false;
@@ -1915,7 +1916,7 @@ namespace Segra.Backend.Recorder
 
                     // Stop the game detection polling loop from retrying until the user switches foreground window
                     GameDetectionService.PreventRetryRecording = true;
-                    Task.Run(() => ShowModal("Recording failed", "Failed to start recording. Check the log for more details.", "error"));
+                    Task.Run(() => ShowModal(ObsStrings.RecordingFailedTitle, ObsStrings.RecordingStartFailed, "error"));
                     Task.Run(() => PlaySound("error"));
                     AppState.Instance.PreRecording = null;
                     DisposeRecording();
@@ -1952,7 +1953,7 @@ namespace Segra.Backend.Recorder
                         return false;
 
                     GameDetectionService.PreventRetryRecording = true;
-                    Task.Run(() => ShowModal("Replay buffer failed", "Failed to start replay buffer. Check the log for more details.", "error"));
+                    Task.Run(() => ShowModal(ObsStrings.ReplayBufferFailedTitle, ObsStrings.ReplayBufferStartFailed, "error"));
                     Task.Run(() => PlaySound("error"));
                     AppState.Instance.PreRecording = null;
                     DisposeRecording();
@@ -2263,7 +2264,7 @@ namespace Segra.Backend.Recorder
                 return foundIndex.Value;
 
             if (warnIfNotFound)
-                _ = MessageService.ShowModal("Display recording", "Could not find selected display. Defaulting to the primary display.", "warning");
+                _ = MessageService.ShowModal(ObsStrings.DisplayRecordingTitle, ObsStrings.SelectedDisplayNotFound, "warning");
 
             return PrimaryDisplayIndex();
         }
@@ -2942,7 +2943,7 @@ namespace Segra.Backend.Recorder
 
                 if (string.IsNullOrEmpty(path))
                 {
-                    _activeReplaySave.FailureReason = "OBS reported the replay as saved but did not return its path.";
+                    _activeReplaySave.FailureReason = ObsStrings.ReplaySaveMissingPath;
                     _activeReplaySave.Signal.TrySetResult(null);
                 }
                 else
@@ -3041,63 +3042,63 @@ namespace Segra.Backend.Recorder
             // Out of disk space: muxer subprocess stderr "Error writing to '<path>', No space left on device"
             if (code == ObsOutputStopCode.NoSpace || Has("No space left on device") || Has("ENOSPC"))
             {
-                return ("Recording stopped: out of disk space",
-                    "The drive ran out of space while recording, so the recording was stopped and may be incomplete. Free up some space and try again.");
+                return (ObsStrings.RecordingStoppedNoSpaceTitle,
+                    ObsStrings.RecordingStoppedNoSpace);
             }
 
             // Recording helper process could not start (HelperProcessFailed) - usually antivirus blocking
             if (Has("recording helper process"))
             {
-                return ("Recording stopped: helper process blocked",
-                    "The recording helper process could not run. It may have been blocked or removed by antivirus or security software. Add Segra to your antivirus exclusions and try again.");
+                return (ObsStrings.RecordingStoppedHelperBlockedTitle,
+                    ObsStrings.RecordingStoppedHelperBlocked);
             }
 
             // Cannot write to the recording folder: "Unable to write to %1", "Couldn't open '<path>', Permission denied"
             if (code == ObsOutputStopCode.BadPath || Has("Unable to write to") || Has("Couldn't open") ||
                 Has("Permission denied") || Has("Access is denied"))
             {
-                return ("Recording stopped: cannot write to folder",
-                    "Segra could not write the recording to your selected folder. Make sure the folder still exists and that your account is allowed to write to it.");
+                return (ObsStrings.RecordingStoppedCannotWriteTitle,
+                    ObsStrings.RecordingStoppedCannotWrite);
             }
 
             // Encoder failure: NVENC / CUDA / codec errors (obs-nvenc sets these on the encoder)
             if (Has("NVENC") || Has("CUDA") || Has("codec"))
             {
-                return ("Recording stopped: encoder error",
-                    "The video encoder failed while recording, so the recording was stopped. Update your graphics drivers or try a different encoder in settings, then start again.");
+                return (ObsStrings.RecordingStoppedEncoderErrorTitle,
+                    ObsStrings.RecordingStoppedEncoderError);
             }
 
             // HDR enabled but the encoder cannot encode it (OBS reports codec-specific strings).
             if (code == ObsOutputStopCode.HdrDisabled || Has("Rec. 2100") || Has("10bitUnsupported") ||
                 Has("8bitUnsupportedHdr") || Has("HdrUnsupported"))
             {
-                return ("Recording stopped: HDR not supported by encoder",
-                    "The recording stopped because the selected encoder cannot record HDR. Update your graphics drivers, or switch to an encoder that supports HDR (such as HEVC or AV1), then start again.");
+                return (ObsStrings.RecordingStoppedHdrUnsupportedTitle,
+                    ObsStrings.RecordingStoppedHdrUnsupported);
             }
 
             // Output settings not supported by the selected encoder/format
             if (code == ObsOutputStopCode.Unsupported)
             {
-                return ("Recording stopped: unsupported settings",
-                    "The recording stopped because the current output settings are not supported. Try a different encoder or format in settings, then start again.");
+                return (ObsStrings.RecordingStoppedUnsupportedSettingsTitle,
+                    ObsStrings.RecordingStoppedUnsupportedSettings);
             }
 
             // Any other write failure reported by the muxer ("Error writing to '<path>', <reason>")
             if (Has("Error writing to"))
             {
-                return ("Recording stopped: write error",
-                    "An error occurred while writing the recording, so it was stopped and may be incomplete. Check the log for more details.");
+                return (ObsStrings.RecordingStoppedWriteErrorTitle,
+                    ObsStrings.RecordingStoppedWriteError);
             }
 
             // Remaining encoder failures surface as EncodeError without a recognizable string
             if (code == ObsOutputStopCode.EncodeError)
             {
-                return ("Recording stopped: encoder error",
-                    "The video encoder failed while recording, so the recording was stopped. Update your graphics drivers or try a different encoder in settings, then start again.");
+                return (ObsStrings.RecordingStoppedEncoderErrorTitle,
+                    ObsStrings.RecordingStoppedEncoderError);
             }
 
-            return ("Recording stopped unexpectedly",
-                "Recording was stopped unexpectedly and the file may be incomplete. Check the log for more details.");
+            return (ObsStrings.RecordingStoppedUnexpectedlyTitle,
+                ObsStrings.RecordingStoppedUnexpectedly);
         }
 
         private static void SetForceMono(Source source, bool forceMono)
@@ -4134,8 +4135,8 @@ namespace Segra.Backend.Recorder
                 {
                     try
                     {
-                        await ShowModal("Recording stopped: running low on disk space",
-                            $"The recording drive is running low on space ({freeMb:F0} MB free), so recording was stopped to save the file safely. Free up some space before recording again.",
+                        await ShowModal(ObsStrings.RecordingStoppedLowDiskTitle,
+                            ObsStrings.RecordingStoppedLowDisk(freeMb),
                             "error");
                         _ = Task.Run(() => PlaySound("error"));
                     }
@@ -4266,7 +4267,7 @@ namespace Segra.Backend.Recorder
             // its waiter doesn't sit out the backstop. If OBS still completes the file during
             // disposal, the orphaned-file recovery scan picks it up. Disposing the output also
             // joins any in-flight mux thread, so nothing stays unresolved on the OBS side.
-            FailActiveReplaySave("The recording stopped before the replay finished saving. If the file completed, it can be recovered when Segra restarts.");
+            FailActiveReplaySave(ObsStrings.ReplaySaveInterrupted);
             lock (_replaySaveLock)
                 _previousSaveIndeterminate = false;
 
@@ -4426,7 +4427,7 @@ namespace Segra.Backend.Recorder
                 Settings.Instance.PendingOBSUpdate = true;
                 SettingsService.SaveSettings();
                 await UpdateService.ForceReinstallCurrentVersionAsync();
-                await ShowModal("OBS Update", "Please restart Segra to apply the update.");
+                await ShowModal(ObsStrings.ObsUpdateTitle, ObsStrings.ObsUpdateRestartToApply);
                 return;
             }
 
@@ -4580,7 +4581,7 @@ namespace Segra.Backend.Recorder
 
                     if (Settings.Instance.PendingOBSUpdate)
                     {
-                        await ShowModal("OBS Update", $"OBS update to {versionToDownload.Version} applied successfully.");
+                        await ShowModal(ObsStrings.ObsUpdateTitle, ObsStrings.ObsUpdateApplied(versionToDownload.Version));
                         Settings.Instance.PendingOBSUpdate = false;
                         SettingsService.SaveSettings();
                     }
@@ -4588,7 +4589,7 @@ namespace Segra.Backend.Recorder
                 catch (Exception ex)
                 {
                     Log.Error($"Failed to extract OBS: {ex.Message}");
-                    await ShowModal("OBS Update", "Failed to apply OBS update. Please try again.", "error");
+                    await ShowModal(ObsStrings.ObsUpdateTitle, ObsStrings.ObsUpdateApplyFailed, "error");
                     throw;
                 }
 
@@ -4754,8 +4755,8 @@ namespace Segra.Backend.Recorder
                     Settings.Instance.UnavailableCodec ??= codec;
                     Log.Information($"Codec '{codec.FriendlyName}' is no longer available, switched to '{Settings.Instance.Codec?.FriendlyName}'");
                     _ = Task.Run(() => MessageService.ShowModal(
-                        "Codec changed",
-                        $"The codec {codec.FriendlyName} is no longer available on this system, likely because the GPU was changed or disabled. Segra will use {Settings.Instance.Codec?.FriendlyName} until it is available again.",
+                        ObsStrings.CodecChangedTitle,
+                        ObsStrings.CodecChanged(codec.FriendlyName, Settings.Instance.Codec?.FriendlyName),
                         "warning"));
                     SettingsService.SaveSettings();
                     _ = MessageService.SendSettingsToFrontend("Codec fallback");

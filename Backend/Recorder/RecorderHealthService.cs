@@ -2,6 +2,7 @@ using Serilog;
 using Segra.Backend.App;
 using Segra.Backend.Shared;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Recorder
 {
@@ -72,8 +73,8 @@ namespace Segra.Backend.Recorder
                 try
                 {
                     await MessageService.ShowModal(
-                        "Recorder needs a restart",
-                        "The recorder stopped working, usually because the graphics driver was reset. Segra will restart now to recover.",
+                        TrayStrings.RecorderNeedsRestartTitle,
+                        TrayStrings.RecorderNeedsRestartDescription,
                         "error");
                     OBSService.PlaySound("error");
 

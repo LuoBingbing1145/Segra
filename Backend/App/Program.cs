@@ -11,6 +11,7 @@ using Segra.Backend.Platform;
 using Segra.Backend.Recorder;
 using Segra.Backend.Media;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 using Segra.Backend.Windows.Storage;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -302,8 +303,8 @@ namespace Segra.Backend.App
                         Directory.CreateDirectory(Settings.Instance.ContentFolder);
                         SettingsService.SaveSettings();
                         _ = Task.Run(() => MessageService.ShowModal(
-                            "Recording folder unavailable",
-                            $"The recording folder '{unreachableFolder}' could not be accessed. Segra will use '{Settings.Instance.ContentFolder}' instead. You can change it in Settings.",
+                            TrayStrings.RecordingFolderUnavailableTitle,
+                            TrayStrings.RecordingFolderUnavailableDescription(unreachableFolder, Settings.Instance.ContentFolder),
                             "warning"));
                     }
                 }
@@ -322,8 +323,8 @@ namespace Segra.Backend.App
                         Directory.CreateDirectory(Settings.Instance.CacheFolder);
                         SettingsService.SaveSettings();
                         _ = Task.Run(() => MessageService.ShowModal(
-                            "Cache folder unavailable",
-                            $"The cache folder '{unreachableCacheFolder}' could not be accessed. Segra will use '{Settings.Instance.CacheFolder}' instead. You can change it in Settings.",
+                            TrayStrings.CacheFolderUnavailableTitle,
+                            TrayStrings.CacheFolderUnavailableDescription(unreachableCacheFolder, Settings.Instance.CacheFolder),
                             "warning"));
                     }
                 }

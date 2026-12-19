@@ -4,6 +4,7 @@ using Segra.Backend.Core;
 using Segra.Backend.Media;
 using Segra.Backend.Shared;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 using Segra.Backend.Games;
 using Segra.Backend.Windows.Storage;
 
@@ -140,7 +141,7 @@ internal static class MigrationService
             }
         }
 
-        ReportProgress(0, videos.Count, "videos");
+        ReportProgress(0, videos.Count, CoreStrings.MigrationProgressUnitVideos);
         for (int i = 0; i < videos.Count; i++)
         {
             try
@@ -151,7 +152,7 @@ internal static class MigrationService
             {
                 Log.Error(ex, "Migration {MigrationId}: failed for {File}", migrationId, videos[i].FilePath);
             }
-            ReportProgress(i + 1, videos.Count, "videos");
+            ReportProgress(i + 1, videos.Count, CoreStrings.MigrationProgressUnitVideos);
         }
         return videos.Count;
     }

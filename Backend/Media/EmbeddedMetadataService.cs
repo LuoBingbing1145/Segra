@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using Segra.Backend.App;
 using Segra.Backend.Core.Models;
 using Segra.Backend.Shared;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Media
 {
@@ -731,7 +732,7 @@ namespace Segra.Backend.Media
                 // Chapters must start at 0 or players shift the first one there
                 if (chapters.Count == 0 && ms > 0)
                 {
-                    chapters.Add((0, "Start"));
+                    chapters.Add((0, MediaStrings.ChapterStart));
                 }
                 chapters.Add((ms, GetChapterName(bookmark)));
             }
@@ -740,7 +741,7 @@ namespace Segra.Backend.Media
 
         private static string GetChapterName(Bookmark bookmark)
         {
-            string name = bookmark.Type == BookmarkType.Manual ? "Bookmark" : bookmark.Type.ToString();
+            string name = bookmark.Type == BookmarkType.Manual ? MediaStrings.ChapterBookmark : bookmark.Type.ToString();
             return bookmark.Subtype != null ? $"{name} ({bookmark.Subtype})" : name;
         }
 

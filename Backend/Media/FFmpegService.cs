@@ -2,6 +2,7 @@ using Serilog;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Media
 {
@@ -11,7 +12,7 @@ namespace Segra.Backend.Media
         public string? Detail { get; }
 
         public FFmpegException(int exitCode, string? detail = null)
-            : base($"FFmpeg process exited with non-zero exit code: {exitCode}")
+            : base(MediaStrings.FFmpegProcessExited(exitCode))
         {
             ExitCode = exitCode;
             Detail = detail;
@@ -99,61 +100,60 @@ namespace Segra.Backend.Media
         public const int AVERROR_HTTP_OTHER_4XX = -(0xF8 | ('4' << 8) | ('X' << 16) | ('X' << 24));
         public const int AVERROR_HTTP_SERVER_ERROR = -(0xF8 | ('5' << 8) | ('X' << 16) | ('X' << 24));
 
-        private const string BugReportSuffix =
-            "\n\nThis is likely a bug. Please report it on our Discord or on GitHub:\nhttps://github.com/Segergren/Segra/issues";
+        private const string BugReportSuffix = MediaStrings.BugReportSuffix;
 
         public static (string Message, bool LikelyBug) Describe(int exitCode)
         {
             return exitCode switch
             {
                 // POSIX errno (AVERROR(errno) = -errno)
-                -1 => ("Segra was not permitted to perform the operation.", false),
-                -2 => ("A required file could not be found. It may have been moved or deleted while the operation was running.", false),
-                -5 => ("A read or write error occurred while accessing your drive.", false),
-                -11 => ("The system was temporarily busy. Please try again in a moment.", false),
-                -12 => ("Segra ran out of memory while processing the video.", false),
-                -13 => ("Access to a file was denied. It may be locked by another program (e.g. antivirus or a video player).", false),
-                -16 => ("A file could not be accessed because it is currently in use by another program.", false),
-                -17 => ("An existing file was in the way and could not be replaced.", false),
-                -22 => ("The video could not be processed. The source file may be corrupted or in an unsupported format.", false),
-                -24 => ("Too many files are open. Please restart Segra and try again.", false),
-                -28 => ("Ran out of disk space while writing temporary files. Free up space on your system drive (C:) and try again.", false),
-                -30 => ("The output destination is read-only and cannot be written to.", false),
-                -32 => ("The video processing tool was closed unexpectedly before finishing.", false),
-                -40 => ("The selected encoder is not supported on this system.", false),
+                -1 => (MediaStrings.FFmpegNotPermitted, false),
+                -2 => (MediaStrings.FFmpegFileNotFound, false),
+                -5 => (MediaStrings.FFmpegDriveIoError, false),
+                -11 => (MediaStrings.FFmpegSystemBusy, false),
+                -12 => (MediaStrings.FFmpegOutOfMemory, false),
+                -13 => (MediaStrings.FFmpegAccessDenied, false),
+                -16 => (MediaStrings.FFmpegFileInUse, false),
+                -17 => (MediaStrings.FFmpegFileInTheWay, false),
+                -22 => (MediaStrings.FFmpegUnsupportedOrCorruptSource, false),
+                -24 => (MediaStrings.FFmpegTooManyOpenFiles, false),
+                -28 => (MediaStrings.FFmpegTempDiskFull, false),
+                -30 => (MediaStrings.FFmpegReadOnlyDestination, false),
+                -32 => (MediaStrings.FFmpegProcessorClosed, false),
+                -40 => (MediaStrings.FFmpegEncoderUnsupported, false),
 
                 // FFmpeg-specific
-                AVERROR_INVALIDDATA => ("The source video appears to be corrupted or in an unexpected format.", false),
-                AVERROR_EOF => ("The source video ended sooner than expected.", false),
-                AVERROR_EXIT => ("The operation was cancelled before it could finish.", false),
-                AVERROR_BUG or AVERROR_BUG2 => ("The video processing tool reported an internal bug.", true),
-                AVERROR_UNKNOWN => ("An unknown error occurred while processing the video.", true),
-                AVERROR_EXTERNAL => ("An error occurred in a component used by the video processor.", true),
-                AVERROR_BUFFER_TOO_SMALL => ("The video data did not fit into an internal buffer.", true),
-                AVERROR_BSF_NOT_FOUND => ("A bitstream filter required for this operation is missing.", true),
-                AVERROR_DECODER_NOT_FOUND => ("A video decoder required for this file is missing.", true),
-                AVERROR_ENCODER_NOT_FOUND => ("A video encoder required for the output is missing.", true),
-                AVERROR_MUXER_NOT_FOUND => ("A component required to produce the output format is missing.", true),
-                AVERROR_DEMUXER_NOT_FOUND => ("A component required to read the input format is missing.", true),
-                AVERROR_PROTOCOL_NOT_FOUND => ("A protocol handler required for this operation is missing.", true),
-                AVERROR_FILTER_NOT_FOUND => ("A filter required for this operation is missing.", true),
-                AVERROR_STREAM_NOT_FOUND => ("An expected video or audio stream was missing from the source file.", true),
-                AVERROR_OPTION_NOT_FOUND => ("An invalid option was passed to the video processor.", true),
-                AVERROR_PATCHWELCOME => ("This feature is not yet supported by the video processor.", true),
-                AVERROR_INPUT_CHANGED => ("The input changed unexpectedly during processing.", true),
-                AVERROR_OUTPUT_CHANGED => ("The output changed unexpectedly during processing.", true),
-                AVERROR_EXPERIMENTAL => ("This file needs an experimental codec that is not enabled.", true),
+                AVERROR_INVALIDDATA => (MediaStrings.FFmpegInvalidData, false),
+                AVERROR_EOF => (MediaStrings.FFmpegUnexpectedEof, false),
+                AVERROR_EXIT => (MediaStrings.FFmpegCancelled, false),
+                AVERROR_BUG or AVERROR_BUG2 => (MediaStrings.FFmpegInternalBug, true),
+                AVERROR_UNKNOWN => (MediaStrings.FFmpegUnknownError, true),
+                AVERROR_EXTERNAL => (MediaStrings.FFmpegExternalError, true),
+                AVERROR_BUFFER_TOO_SMALL => (MediaStrings.FFmpegBufferTooSmall, true),
+                AVERROR_BSF_NOT_FOUND => (MediaStrings.FFmpegBitstreamFilterMissing, true),
+                AVERROR_DECODER_NOT_FOUND => (MediaStrings.FFmpegDecoderMissing, true),
+                AVERROR_ENCODER_NOT_FOUND => (MediaStrings.FFmpegEncoderMissing, true),
+                AVERROR_MUXER_NOT_FOUND => (MediaStrings.FFmpegMuxerMissing, true),
+                AVERROR_DEMUXER_NOT_FOUND => (MediaStrings.FFmpegDemuxerMissing, true),
+                AVERROR_PROTOCOL_NOT_FOUND => (MediaStrings.FFmpegProtocolMissing, true),
+                AVERROR_FILTER_NOT_FOUND => (MediaStrings.FFmpegFilterMissing, true),
+                AVERROR_STREAM_NOT_FOUND => (MediaStrings.FFmpegStreamMissing, true),
+                AVERROR_OPTION_NOT_FOUND => (MediaStrings.FFmpegInvalidOption, true),
+                AVERROR_PATCHWELCOME => (MediaStrings.FFmpegUnsupportedFeature, true),
+                AVERROR_INPUT_CHANGED => (MediaStrings.FFmpegInputChanged, true),
+                AVERROR_OUTPUT_CHANGED => (MediaStrings.FFmpegOutputChanged, true),
+                AVERROR_EXPERIMENTAL => (MediaStrings.FFmpegExperimentalCodec, true),
 
                 // HTTP (rare in this app, but cheap to cover)
-                AVERROR_HTTP_BAD_REQUEST => ("The remote server rejected the request (HTTP 400).", false),
-                AVERROR_HTTP_UNAUTHORIZED => ("The remote server requires authentication (HTTP 401).", false),
-                AVERROR_HTTP_FORBIDDEN => ("The remote server denied access (HTTP 403).", false),
-                AVERROR_HTTP_NOT_FOUND => ("The remote resource was not found (HTTP 404).", false),
-                AVERROR_HTTP_TOO_MANY_REQUESTS => ("The remote server is rate-limiting requests (HTTP 429).", false),
-                AVERROR_HTTP_OTHER_4XX => ("The remote server returned a client error (HTTP 4xx).", false),
-                AVERROR_HTTP_SERVER_ERROR => ("The remote server returned a server error (HTTP 5xx).", false),
+                AVERROR_HTTP_BAD_REQUEST => (MediaStrings.FFmpegHttpBadRequest, false),
+                AVERROR_HTTP_UNAUTHORIZED => (MediaStrings.FFmpegHttpUnauthorized, false),
+                AVERROR_HTTP_FORBIDDEN => (MediaStrings.FFmpegHttpForbidden, false),
+                AVERROR_HTTP_NOT_FOUND => (MediaStrings.FFmpegHttpNotFound, false),
+                AVERROR_HTTP_TOO_MANY_REQUESTS => (MediaStrings.FFmpegHttpTooManyRequests, false),
+                AVERROR_HTTP_OTHER_4XX => (MediaStrings.FFmpegHttpClientError, false),
+                AVERROR_HTTP_SERVER_ERROR => (MediaStrings.FFmpegHttpServerError, false),
 
-                _ => ($"Video processing failed unexpectedly (code {exitCode}).", true),
+                _ => (MediaStrings.FFmpegUnexpectedFailure(exitCode), true),
             };
         }
 
@@ -294,7 +294,7 @@ namespace Segra.Backend.Media
         {
             if (!FFmpegExists())
             {
-                throw new FileNotFoundException($"FFmpeg executable not found at: {FFmpegExecutable}");
+                throw new FileNotFoundException(MediaStrings.FFmpegExecutableNotFound(FFmpegExecutable));
             }
 
             arguments = "-loglevel level+info " + arguments;
@@ -389,7 +389,7 @@ namespace Segra.Backend.Media
         {
             if (!FFmpegExists())
             {
-                throw new FileNotFoundException($"FFmpeg executable not found at: {FFmpegExecutable}");
+                throw new FileNotFoundException(MediaStrings.FFmpegExecutableNotFound(FFmpegExecutable));
             }
 
             var processStartInfo = new ProcessStartInfo
@@ -454,7 +454,7 @@ namespace Segra.Backend.Media
         {
             if (!FFmpegExists())
             {
-                throw new FileNotFoundException($"FFmpeg executable not found at: {FFmpegExecutable}");
+                throw new FileNotFoundException(MediaStrings.FFmpegExecutableNotFound(FFmpegExecutable));
             }
 
             var processInfo = new ProcessStartInfo
@@ -502,7 +502,7 @@ namespace Segra.Backend.Media
         {
             if (!FFmpegExists())
             {
-                throw new FileNotFoundException($"FFmpeg executable not found at: {FFmpegExecutable}");
+                throw new FileNotFoundException(MediaStrings.FFmpegExecutableNotFound(FFmpegExecutable));
             }
 
             if (!File.Exists(inputFilePath))
@@ -897,7 +897,7 @@ namespace Segra.Backend.Media
         {
             if (!FFmpegExists())
             {
-                throw new FileNotFoundException($"FFmpeg executable not found at: {FFmpegExecutable}");
+                throw new FileNotFoundException(MediaStrings.FFmpegExecutableNotFound(FFmpegExecutable));
             }
 
             var processStartInfo = new ProcessStartInfo

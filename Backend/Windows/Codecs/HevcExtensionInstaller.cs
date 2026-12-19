@@ -1,5 +1,6 @@
 using Serilog;
 using Segra.Backend.App;
+using Segra.Backend.Localization;
 using global::Windows.Management.Deployment;
 
 namespace Segra.Backend.Windows.Codecs
@@ -39,7 +40,7 @@ namespace Segra.Backend.Windows.Codecs
             catch (Exception ex)
             {
                 Log.Error(ex, "HEVC Video Extension install failed");
-                await MessageService.ShowModal("HEVC extension install failed", ex.Message, "error");
+                await MessageService.ShowModal(TrayStrings.HevcExtensionInstallFailedTitle, ex.Message, "error");
             }
             finally
             {

@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using Segra.Backend.Core.Models;
 using Segra.Backend.Games;
 using Segra.Backend.Recorder;
+using Segra.Backend.Localization;
 #if WINDOWS
 using System.IO.Pipes;
 #else
@@ -119,7 +120,9 @@ namespace Segra.Backend.App
 
             string game = recording.Game;
             var mode = OBSService.ActiveEffectiveSettings?.RecordingMode ?? Settings.Instance.RecordingMode;
-            string verb = mode == RecordingMode.Buffer ? "Clipping" : "Recording";
+            string details = mode == RecordingMode.Buffer
+                ? CoreStrings.DiscordPresenceClipping(game)
+                : CoreStrings.DiscordPresenceRecording(game);
 
             var assets = new JsonObject();
             string? iconUrl = GetGameIconUrl(GameUtils.GetIconFromExePath(exePath));
@@ -140,10 +143,10 @@ namespace Segra.Backend.App
 
             return new JsonObject
             {
-                ["name"] = $"{game} with Segra",
+                ["name"] = CoreStrings.DiscordPresenceActivityName(game),
                 ["type"] = 0,
                 ["status_display_type"] = 0,
-                ["details"] = $"{verb} {game}",
+                ["details"] = details,
                 ["state"] = "Segra.tv",
                 ["state_url"] = SiteUrl,
                 ["timestamps"] = new JsonObject { ["start"] = new DateTimeOffset(recording.StartTime).ToUnixTimeMilliseconds() },

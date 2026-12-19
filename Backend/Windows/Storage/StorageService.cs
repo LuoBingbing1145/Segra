@@ -5,6 +5,7 @@ using Segra.Backend.Core;
 using Segra.Backend.Media;
 using Segra.Backend.Shared;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Windows.Storage
 {
@@ -117,8 +118,8 @@ namespace Segra.Backend.Windows.Storage
             var stopwatch = Stopwatch.StartNew();
             var checks = new (string Label, string Path)[]
             {
-                ("System drive", Environment.SystemDirectory),
-                ("Temp drive", Path.GetTempPath())
+                (TrayStrings.SystemDriveLabel, Environment.SystemDirectory),
+                (TrayStrings.TempDriveLabel, Path.GetTempPath())
             };
 
             var fullDrives = new List<FullDrive>();

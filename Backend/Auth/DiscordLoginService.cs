@@ -5,6 +5,7 @@ using System.Text;
 using System.Web;
 using Segra.Backend.Api;
 using Segra.Backend.App;
+using Segra.Backend.Localization;
 using Segra.Backend.Platform;
 
 namespace Segra.Backend.Auth
@@ -80,7 +81,7 @@ namespace Segra.Backend.Auth
             if (!accepted)
             {
                 Log.Warning("Discord login callback rejected: no matching pending login");
-                await RespondAsync(context, "Sign-in link expired", "Head back to Segra and start the Discord sign-in again.");
+                await RespondAsync(context, CoreStrings.DiscordSignInLinkExpiredTitle, CoreStrings.DiscordSignInLinkExpiredMessage);
                 return;
             }
 
@@ -88,7 +89,7 @@ namespace Segra.Backend.Auth
             {
                 Log.Information("Discord login callback returned without a session");
                 await MessageService.SendFrontendMessage("DiscordLoginResult", new { status = "cancelled" });
-                await RespondAsync(context, "Sign-in cancelled", "Nothing was changed. You can close this tab.");
+                await RespondAsync(context, CoreStrings.DiscordSignInCancelledTitle, CoreStrings.DiscordSignInCancelledMessage);
                 return;
             }
 
@@ -99,7 +100,7 @@ namespace Segra.Backend.Auth
                 accessToken,
                 refreshToken
             });
-            await RespondAsync(context, "You're signed in", "You can close this tab and return to Segra.");
+            await RespondAsync(context, CoreStrings.DiscordSignedInTitle, CoreStrings.DiscordSignedInMessage);
 
             Program.BringWindowToFront();
         }
@@ -141,7 +142,7 @@ namespace Segra.Backend.Auth
 
             string html = $$"""
                 <!doctype html>
-                <html lang="en">
+                <html lang="zh-CN">
                 <head>
                   <meta charset="utf-8">
                   <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -1,6 +1,7 @@
 using Serilog;
 using System.Diagnostics;
 using Segra.Backend.Core.Models;
+using Segra.Backend.Localization;
 
 namespace Segra.Backend.Platform.Linux
 {
@@ -179,7 +180,7 @@ namespace Segra.Backend.Platform.Linux
             {
                 displays.Add(new Display
                 {
-                    DeviceName = "Display",
+                    DeviceName = TrayStrings.FallbackDisplayName,
                     DeviceId = "default",
                     IsPrimary = true,
                     IsHdr = false,
