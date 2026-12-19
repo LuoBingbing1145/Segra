@@ -21,7 +21,7 @@
 | 前端词典 | 简体中文词条（0 缺失、0 重复、0 未使用、0 占位符问题） | **750 条** |
 | 后端 | 新增 `Backend/Localization/` 文案类（6 个领域类） | **222 个成员** |
 | 后端 | 引用文案类的 C# 源文件 | 29 个（另有若干类别经审查确认无需改动） |
-| 构建 | `Segra.csproj`：`npm run build` 注入 `SEGRA_VERSION=$(Version)`，版本显示为 `Segra v2.0.3` | 1 个 |
+| 前端元数据 | `Frontend/package.json` 与 `package-lock.json` 的版本设为 `2.0.3`（官方发布流程同样在发布前设置版本；`SEGRA_VERSION` 覆盖机制保留），界面显示 `Segra v2.0.3` | 2 个 |
 | 文档/工具 | `docs/zh-CN/`、`scripts/`（检查、运行冒烟、部署、回滚） | 见第 7 节 |
 
 未改动任何 API 字段、WebSocket 方法名、JSON 键、枚举值、设置存储值、注册表键、命令行参数、OBS/FFmpeg 参数或用户数据格式。
@@ -141,7 +141,7 @@
 - 启动：从部署后的 `%LOCALAPPDATA%\Segra\current\Segra.exe`（以及之前的 `publish\zh-CN-runtime\Segra.exe`）启动，设置 `SEGRA_DEVTOOLS_PORT=9223` 供冒烟脚本读取页面。
 - 日志确认：`OBS initialized successfully!`、`Skipping update check: local build`（本地构建不会自动更新覆盖中文版）、WebView2 页面加载 `http://localhost:44040/index.html?v=2.0.3`。
 - 实际检查的界面（截图 + innerText 均保存在 [verification/](verification/)）：
-  - `00-initial-state`：后端触发的“恢复视频文件？”弹窗（标题、计数、字段标签、按钮、类型“场次录制”等均为中文）。测试**未点击**恢复/删除/跳过，只关闭弹窗，不触碰用户录像。
+  - `00-initial-state` 与 `02-nav-full-sessions`：后端触发的“恢复视频文件？”弹窗（标题、计数、字段标签、按钮、类型“场次录制”等均为中文；每次启动的弹出时机略有差异，最新记录见这两个步骤的文本/截图）。测试**未点击**恢复/删除/跳过，只关闭弹窗，不触碰用户录像。
   - `02-nav-full-sessions`、`03-nav-replay-buffer`、`04-nav-clips`、`05-nav-highlights`：侧栏导航切换、四类空状态（“还没有场次/还没有回放缓冲/还没有剪辑/还没有精彩集锦”等中文文案与操作提示）。
   - `06-settings` 至 `13-settings-高级`：设置页 7 个分组（账号/录制/剪辑/存储/游戏/偏好设置/高级）的标题、说明、下拉、工具提示与长文案，截图确认无溢出/截断。
   - `20-modal-add-game`：“添加自定义游戏”弹窗（标题、说明、输入占位符、运行中应用列表、刷新、浏览 .exe 文件、添加游戏按钮）。
@@ -162,7 +162,7 @@
 3. **历史数据**：旧录制 metadata 中已写入的 `fileSize: "Unknown"`、章节标题与音轨名不会改写；界面显示时对常见默认音轨名做了中文映射，其他历史英文标题仍按原样显示。
 4. **游戏/地图/英雄/模式名**保留英文（避免破坏与 IGDB、游戏图标/封面、日志匹配的关联）；阅读时在中文界面中会看到英文游戏数据。
 5. **硬件编码器名称**（NVIDIA NVENC H.264 等）保留英文；仅软件编码器显示“软件编码 x264 / OpenH264”。
-6. **版本显示**：构建时注入 `SEGRA_VERSION=$(Version)`；裸 `npm run build`（不指定版本）仍回退显示 `Developer Preview`，`dotnet build/publish` 会自动带上版本。
+6. **版本显示**：`Frontend/package.json` 与锁文件的 `version` 已改为 `2.0.3`（与官方发布流程一致，`SEGRA_VERSION` 环境变量覆盖机制保留）；裸 `npm run build` 与 `dotnet build/publish` 均显示 `Segra v2.0.3`。
 7. **OBS 自身**：`WithLocale("en-US")` 未改动，libobs 自身的日志/编码器/滤镜名仍为英文，不影响本应用界面。
 8. **.NET SDK 10 位置**：安装于用户目录 `C:\Users\a1832\.dotnet`，未改系统 PATH；重新构建时请在命令前加 `$env:PATH='C:\Users\a1832\.dotnet;'+$env:PATH`，或使用 `scripts` 中的记录。
 9. **自动更新**：本地构建带 `LOCAL_BUILD` 编译常量，日志为 `Skipping update check: local build`，不会自动下载官方更新覆盖中文版；如需升级到官方新版，请先回滚英文版再走官方更新。
