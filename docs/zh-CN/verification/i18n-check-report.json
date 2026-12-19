@@ -1,0 +1,199 @@
+{
+  "shardStats": {
+    "audio": 9,
+    "auth": 5,
+    "cards": 95,
+    "common": 0,
+    "library": 85,
+    "misc": 12,
+    "navigation": 8,
+    "settingsGames": 106,
+    "settingsGeneral": 129,
+    "settingsLibrary": 131,
+    "settingsRecording": 119,
+    "video": 51
+  },
+  "totalKeys": 750,
+  "duplicates": [],
+  "usedKeys": 704,
+  "missing": [],
+  "unused": [],
+  "backend": {
+    "CoreStrings.cs": {
+      "members": 10,
+      "zhChars": 188
+    },
+    "GameStrings.cs": {
+      "members": 3,
+      "zhChars": 151
+    },
+    "MediaStrings.cs": {
+      "members": 107,
+      "zhChars": 1171
+    },
+    "MessageStrings.cs": {
+      "members": 10,
+      "zhChars": 224
+    },
+    "ObsStrings.cs": {
+      "members": 57,
+      "zhChars": 1013
+    },
+    "TrayStrings.cs": {
+      "members": 35,
+      "zhChars": 619
+    }
+  },
+  "locRefs": [
+    {
+      "file": "Backend/App/DiscordPresenceService.cs",
+      "count": 3
+    },
+    {
+      "file": "Backend/App/MessageService.cs",
+      "count": 10
+    },
+    {
+      "file": "Backend/App/MigrationService.cs",
+      "count": 2
+    },
+    {
+      "file": "Backend/App/Program.cs",
+      "count": 4
+    },
+    {
+      "file": "Backend/App/UpdateService.cs",
+      "count": 5
+    },
+    {
+      "file": "Backend/Auth/DiscordLoginService.cs",
+      "count": 6
+    },
+    {
+      "file": "Backend/Games/CounterStrike2/CounterStrike2Integration.cs",
+      "count": 2
+    },
+    {
+      "file": "Backend/Games/Dota2/Dota2Integration.cs",
+      "count": 2
+    },
+    {
+      "file": "Backend/Games/GameDetectionService.cs",
+      "count": 1
+    },
+    {
+      "file": "Backend/Media/AiService.cs",
+      "count": 3
+    },
+    {
+      "file": "Backend/Media/ClipService.cs",
+      "count": 13
+    },
+    {
+      "file": "Backend/Media/CompressionService.cs",
+      "count": 6
+    },
+    {
+      "file": "Backend/Media/ContentMigrationService.cs",
+      "count": 9
+    },
+    {
+      "file": "Backend/Media/ContentService.cs",
+      "count": 1
+    },
+    {
+      "file": "Backend/Media/EmbeddedMetadataService.cs",
+      "count": 2
+    },
+    {
+      "file": "Backend/Media/FFmpegService.cs",
+      "count": 49
+    },
+    {
+      "file": "Backend/Media/HighlightService.cs",
+      "count": 14
+    },
+    {
+      "file": "Backend/Media/ImportService.cs",
+      "count": 15
+    },
+    {
+      "file": "Backend/Media/UploadService.cs",
+      "count": 8
+    },
+    {
+      "file": "Backend/Platform/Linux/LinuxPlatform.cs",
+      "count": 1
+    },
+    {
+      "file": "Backend/Platform/Windows/WindowsTrayMenu.cs",
+      "count": 7
+    },
+    {
+      "file": "Backend/Recorder/OBSService.cs",
+      "count": 60
+    },
+    {
+      "file": "Backend/Recorder/RecorderHealthService.cs",
+      "count": 2
+    },
+    {
+      "file": "Backend/Recorder/RecoveryService.cs",
+      "count": 5
+    },
+    {
+      "file": "Backend/Windows/Codecs/HevcExtensionInstaller.cs",
+      "count": 1
+    },
+    {
+      "file": "Backend/Windows/Input/HotkeyBroker/HotkeyBrokerInstaller.cs",
+      "count": 6
+    },
+    {
+      "file": "Backend/Windows/Input/HotkeyBroker/HotkeyBrokerSetup.cs",
+      "count": 2
+    },
+    {
+      "file": "Backend/Windows/Storage/StorageService.cs",
+      "count": 2
+    },
+    {
+      "file": "Backend/Windows/Storage/StorageWarningService.cs",
+      "count": 8
+    }
+  ],
+  "residualSample": [
+    {
+      "file": "Frontend/src/Components/Settings/AccountSection.tsx",
+      "line": 204,
+      "text": "placeholder=example@example.com"
+    },
+    {
+      "file": "Frontend/src/Components/Settings/AccountSection.tsx",
+      "line": 281,
+      "text": "placeholder=example@example.com"
+    },
+    {
+      "file": "Frontend/src/Components/Settings/AutoDeleteSettings.tsx",
+      "line": 61,
+      "text": ", updates: Partial"
+    },
+    {
+      "file": "Frontend/src/Hooks/useAuth.tsx",
+      "line": 32,
+      "text": "Promise"
+    },
+    {
+      "file": "Frontend/src/Hooks/useAuth.tsx",
+      "line": 33,
+      "text": "Promise"
+    },
+    {
+      "file": "Frontend/src/Pages/video.tsx",
+      "line": 2105,
+      "text": "s.start"
+    }
+  ],
+  "residualCount": 6,
+  "placeholderIssues": []
+}

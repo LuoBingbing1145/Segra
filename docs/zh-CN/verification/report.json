@@ -1,0 +1,107 @@
+[
+  {
+    "name": "00-initial-state",
+    "chars": 228,
+    "zhChars": 139,
+    "dialogOpen": true,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\00-initial-state.png"
+  },
+  {
+    "name": "00b-after-dismiss",
+    "chars": 101,
+    "zhChars": 72,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\00b-after-dismiss.png"
+  },
+  {
+    "name": "02-nav-full-sessions",
+    "chars": 101,
+    "zhChars": 72,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\02-nav-full-sessions.png"
+  },
+  {
+    "name": "03-nav-replay-buffer",
+    "chars": 96,
+    "zhChars": 64,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\03-nav-replay-buffer.png"
+  },
+  {
+    "name": "04-nav-clips",
+    "chars": 80,
+    "zhChars": 60,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\04-nav-clips.png"
+  },
+  {
+    "name": "05-nav-highlights",
+    "chars": 117,
+    "zhChars": 92,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\05-nav-highlights.png"
+  },
+  {
+    "name": "06-settings",
+    "chars": 2386,
+    "zhChars": 1627,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\06-settings.png"
+  },
+  {
+    "name": "07-settings-账号",
+    "chars": 2386,
+    "zhChars": 1627,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\07-settings-账号.png"
+  },
+  {
+    "name": "08-settings-录制",
+    "chars": 2386,
+    "zhChars": 1627,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\08-settings-录制.png"
+  },
+  {
+    "name": "09-settings-剪辑",
+    "chars": 2386,
+    "zhChars": 1627,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\09-settings-剪辑.png"
+  },
+  {
+    "name": "10-settings-存储",
+    "chars": 2386,
+    "zhChars": 1627,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\10-settings-存储.png"
+  },
+  {
+    "name": "11-settings-游戏",
+    "chars": 2386,
+    "zhChars": 1627,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\11-settings-游戏.png"
+  },
+  {
+    "name": "12-settings-偏好设置",
+    "chars": 2386,
+    "zhChars": 1627,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\12-settings-偏好设置.png"
+  },
+  {
+    "name": "13-settings-高级",
+    "chars": 2386,
+    "zhChars": 1627,
+    "dialogOpen": false,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\13-settings-高级.png"
+  },
+  {
+    "name": "20-modal-add-game",
+    "chars": 2630,
+    "zhChars": 1703,
+    "dialogOpen": true,
+    "screenshot": "C:\\Users\\a1832\\Documents\\deepseek-harness\\Segra\\docs\\zh-CN\\verification\\20-modal-add-game.png"
+  }
+]
