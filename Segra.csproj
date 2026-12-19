@@ -173,7 +173,7 @@
 
   <Target Name="BuildFrontendAssets" Inputs="@(FrontendSourceFiles)" Outputs="Resources\wwwroot\index.html">
     <Exec WorkingDirectory="Frontend" Command="npm ci" Condition="!Exists('Frontend\node_modules')" />
-    <Exec WorkingDirectory="Frontend" Command="npm run build" EnvironmentVariables="SEGRA_VERSION=$(Version)" />
+    <Exec WorkingDirectory="Frontend" Command="npm run build" />
     <MakeDir Directories="Resources\wwwroot" />
     <ItemGroup>
       <PackagedFrontendFiles Include="Resources\wwwroot\**\*" Exclude="Resources\wwwroot\.gitkeep" />
