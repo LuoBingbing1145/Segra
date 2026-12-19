@@ -1,5 +1,7 @@
 # Segra 2.0.3 简体中文本地化报告
 
+> **后续更新（2026-12-20，分支 `feat/language-switch`）**：已新增应用内语言切换（English / 简体中文，默认英文，切换即时生效、重启保持）。本文档记录其前一轮“单语简体中文本地化”的实现与验证；其中“默认固定简体中文”等描述以 [LANGUAGE_SWITCH_REPORT.md](LANGUAGE_SWITCH_REPORT.md) 为准。
+>
 > 基线：标签 `v2.0.3`（`4f2de496`），分支 `zh-CN`（fork：`LuoBingbing1145/Segra`）。未基于 `main`（2.1 开发内容）。
 
 ## 1. 结果概览

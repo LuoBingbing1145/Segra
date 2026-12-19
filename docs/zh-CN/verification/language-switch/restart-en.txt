@@ -1,0 +1,14 @@
+Full Sessions
+Replay Buffer
+Clips
+Highlights
+Settings
+Record Display
+Full Sessions
+Import
+Newest
+All games
+0
+No sessions yet
+
+Start a game and Segra records it in the background. The whole session shows up here when you close the game. Press F9 to start or stop a recording.

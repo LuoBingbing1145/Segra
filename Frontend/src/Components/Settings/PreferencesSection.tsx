@@ -6,9 +6,14 @@ import WumpusOverlay from './WumpusOverlay';
 import CloudBadge from '../CloudBadge';
 import DropdownSelect from '../DropdownSelect';
 import RangeSlider from '../RangeSlider';
-import { CloseButtonAction, Settings as SettingsType, StartupWindowMode } from '../../Models/types';
+import {
+  AppLanguage,
+  CloseButtonAction,
+  Settings as SettingsType,
+  StartupWindowMode,
+} from '../../Models/types';
 import { useAppState } from '../../Context/AppStateContext';
-import { t } from '../../i18n';
+import { normalizeLocale, t } from '../../i18n';
 
 // Offsets in px from the Discord icon, fanning upward
 const DISCORD_HEARTS = [
@@ -114,6 +119,21 @@ export default function PreferencesSection({ settings, updateSettings }: Prefere
       <div className="p-4 bg-base-300 rounded-lg shadow-md border border-base-400">
         <h2 className="text-xl font-semibold mb-4">{t('settings.preferences.app.title')}</h2>
         <div className="grid grid-cols-2 gap-4">
+          <div className="form-control">
+            <label className="label">
+              <span className="label-text text-base-content">
+                {t('settings.preferences.language')}
+              </span>
+            </label>
+            <DropdownSelect
+              items={[
+                { value: 'en', label: 'English' },
+                { value: 'zh-CN', label: '简体中文' },
+              ]}
+              value={normalizeLocale(settings.language)}
+              onChange={(val) => updateSettings({ language: val as AppLanguage })}
+            />
+          </div>
           <div className="form-control">
             <label className="label">
               <span className="label-text text-base-content">

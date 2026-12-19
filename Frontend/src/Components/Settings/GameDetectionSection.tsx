@@ -74,7 +74,12 @@ const presetSummary = (preset: VideoQualityPreset, maxDisplayHeight: number) =>
 // Darkens like the inputs and dropdowns on hover (globals.css)
 const OPTION_HOVER = 'hover:bg-[color-mix(in_oklab,var(--color-base-300),#000_7%)]';
 
-const RECORD_OPTIONS: { label: string; description: string; value: boolean | null }[] = [
+// 每次渲染时求值，保证语言切换后选项文案立即跟着变
+const getRecordOptions = (): {
+  label: string;
+  description: string;
+  value: boolean | null;
+}[] => [
   {
     label: t('settingsGames.record.auto'),
     description: t('settingsGames.record.autoDesc'),
@@ -97,8 +102,6 @@ const RECORDING_MODE_LABEL_KEYS: Record<RecordingMode, TranslationKey> = {
   Session: 'settingsGames.mode.session',
   Buffer: 'settingsGames.mode.buffer',
 };
-
-const DEFAULT_SUMMARY = t('settingsGames.overrides.default');
 
 // Short line listing what a game overrides, shown on its card
 function overridesSummary(g: GameSetting, maxDisplayHeight: number): string {
@@ -126,7 +129,7 @@ function overridesSummary(g: GameSetting, maxDisplayHeight: number): string {
         ? t('settingsGames.overrides.more', { count: others })
         : t('settingsGames.overrides.count', { count: others }),
     );
-  return parts.length > 0 ? parts.join(' • ') : DEFAULT_SUMMARY;
+  return parts.length > 0 ? parts.join(' • ') : t('settingsGames.overrides.default');
 }
 
 function GameCard({
@@ -182,7 +185,7 @@ function GameCard({
         <div className="min-w-0">
           <div className="font-semibold truncate drop-shadow-md">{game.name}</div>
           <div
-            className={`text-xs truncate drop-shadow-md ${summary === DEFAULT_SUMMARY ? 'opacity-80' : 'text-warning'}`}
+            className={`text-xs truncate drop-shadow-md ${summary === t('settingsGames.overrides.default') ? 'opacity-80' : 'text-warning'}`}
           >
             {summary}
           </div>
@@ -632,7 +635,7 @@ function GamePanel({
           aria-label={t('settingsGames.panel.automaticRecording')}
           className="grid grid-cols-3 gap-3 mt-4"
         >
-          {RECORD_OPTIONS.map((o) => (
+          {getRecordOptions().map((o) => (
             <button
               key={o.label}
               type="button"

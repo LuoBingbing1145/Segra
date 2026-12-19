@@ -1,0 +1,93 @@
+{
+  "mode": "roundtrip",
+  "wanted": "en",
+  "results": [
+    {
+      "name": "首次启动（空数据）：默认英文界面",
+      "ok": true,
+      "detail": "chars=274"
+    },
+    {
+      "name": "首次启动：<html lang> = en",
+      "ok": true,
+      "detail": "actual=en"
+    },
+    {
+      "name": "首次启动：默认写入 settings.json language = en",
+      "ok": true,
+      "detail": "actual=en"
+    },
+    {
+      "name": "设置 > Preferences：可见 Language 字段与 English 选项",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "切换后（未刷新）：界面文案为 zh-CN",
+      "ok": true,
+      "detail": "markers=完整录制/回放缓冲/设置 seen=true noForeign=true"
+    },
+    {
+      "name": "切换后（未刷新）：<html lang> = zh-CN",
+      "ok": true,
+      "detail": "actual=zh-CN"
+    },
+    {
+      "name": "切换后（未刷新）：settings.json language = zh-CN",
+      "ok": true,
+      "detail": "actual=zh-CN"
+    },
+    {
+      "name": "切换后未刷新页面（window.__lswMarker 仍在）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "切换后设置页立即显示中文",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "中文：设置 > 录制 分组为中文",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "中文：设置 > 剪辑 分组为中文",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "中文：侧栏页面（完整录制）为中文空状态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "切回英文（未刷新）：界面文案为 en",
+      "ok": true,
+      "detail": "markers=Full Sessions/Replay Buffer/Settings seen=true noForeign=true"
+    },
+    {
+      "name": "切回英文（未刷新）：<html lang> = en",
+      "ok": true,
+      "detail": "actual=en"
+    },
+    {
+      "name": "切回英文（未刷新）：settings.json language = en",
+      "ok": true,
+      "detail": "actual=en"
+    },
+    {
+      "name": "切回英文后未刷新页面（window.__lswMarker 仍在）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "切回英文后设置页立即显示英文",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "htmlLang": "en",
+  "fileLang": "en"
+}

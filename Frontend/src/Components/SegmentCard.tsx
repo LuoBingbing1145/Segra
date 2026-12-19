@@ -5,7 +5,7 @@ import { Headphones } from 'lucide-react';
 import { useDeleteConfirmation } from '../Hooks/useDeleteConfirmation';
 import AudioTrackMixer, { AUDIO_TRACK_MENU_CLASS } from './AudioTrackMixer';
 import { hasCustomAudioMix, toggleTrackInMix } from '../Utils/AudioMixUtils';
-import { t } from '../i18n';
+import { t, useLocale } from '../i18n';
 
 const DRAG_TYPE = 'SEGMENT_CARD';
 
@@ -22,6 +22,8 @@ const SegmentCard: React.FC<SegmentCardProps> = React.memo(
     audioTrackTypes,
     onAudioMixChange,
   }) => {
+    // 该组件被 React.memo 包裹，语言切换时需主动订阅才能用新语言重新渲染
+    useLocale();
     const [audioMenuPos, setAudioMenuPos] = useState<{
       x: number;
       y: number;

@@ -58,7 +58,7 @@ import WebcamToggle from '../Components/WebcamToggle';
 import MatchTooltip from '../Components/MatchTooltip';
 import { formatMatchStat, getMatchImage, matchResultTextClass } from '../Utils/MatchUtils';
 import { getIconMapping } from '../Utils/BookmarkIcons';
-import { t, TranslationKey } from '../i18n';
+import { getLocale, t, TranslationKey } from '../i18n';
 
 const BOOKMARK_TYPE_KEYS: Record<BookmarkType, TranslationKey> = {
   [BookmarkType.Manual]: 'video.bookmark.type.manual',
@@ -136,17 +136,17 @@ function TopInfoBar({ video }: { video: Content }) {
 
   const created = new Date(video.createdAt);
   const isValidDate = !isNaN(created.getTime());
-  // 界面固定为简体中文：日期用中性数字格式 YYYY-MM-DD，时间使用 zh-CN 的 24 小时制。
+  // 日期用中性数字格式 YYYY-MM-DD；时间跟随界面语言：英文 12 小时制，简体中文 24 小时制。
   const createdDateStr = !isValidDate
     ? video.createdAt
     : `${created.getFullYear()}-${String(created.getMonth() + 1).padStart(2, '0')}-${String(created.getDate()).padStart(2, '0')}`;
 
   const createdTimeStr = !isValidDate
     ? ''
-    : created.toLocaleTimeString('zh-CN', {
+    : created.toLocaleTimeString(getLocale(), {
         hour: '2-digit',
         minute: '2-digit',
-        hour12: false,
+        hour12: getLocale() !== 'zh-CN',
       });
 
   return (

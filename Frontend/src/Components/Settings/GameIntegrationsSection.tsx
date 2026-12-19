@@ -5,7 +5,7 @@ import {
   usePendingRecordingSettings,
   RECORDING_SETTING_GROUPS,
 } from '../../Hooks/usePendingRecordingSettings';
-import { t } from '../../i18n';
+import { t, TranslationKey } from '../../i18n';
 
 // Logo files are named after the integration id
 const LOGOS = import.meta.glob<string>('../../assets/game-logos/*.webp', {
@@ -29,8 +29,8 @@ interface GameIntegration {
   settingsKey: keyof GameIntegrations;
   backgroundImage: string;
   coverOpacity?: number;
-  // Shows a Beta label, with this as its tooltip
-  betaNote?: string;
+  // Shows a Beta label, with this (translated at render time) as its tooltip
+  betaNoteKey?: TranslationKey;
   warningText?: string;
 }
 
@@ -64,7 +64,7 @@ const GAME_INTEGRATIONS: GameIntegration[] = [
     name: 'Overwatch',
     settingsKey: 'overwatch',
     backgroundImage: 'https://segra.tv/api/games/cover/cocqgt',
-    betaNote: t('settingsGames.integrations.overwatchBetaNote'),
+    betaNoteKey: 'settingsGames.integrations.overwatchBetaNote',
   },
   {
     id: 'the-finals',
@@ -184,10 +184,10 @@ function GameIntegrationCard({
           }}
         />
       )}
-      {integration.betaNote && (
+      {integration.betaNoteKey && (
         <span
           className="tooltip tooltip-bottom tooltip-primary absolute top-1.5 right-2.5 z-20 text-[10px] font-semibold text-primary drop-shadow-md [&::before]:delay-200 [&::after]:delay-200 [&::before]:text-left [&::before]:leading-snug [&::before]:max-w-52 [&::before]:[--tt-trans:calc(-100%+1rem)] [&::before]:px-3 [&::before]:py-2"
-          data-tip={integration.betaNote}
+          data-tip={t(integration.betaNoteKey)}
         >
           {t('settingsGames.integrations.beta')}
         </span>

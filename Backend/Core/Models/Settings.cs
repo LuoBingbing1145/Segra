@@ -1,5 +1,6 @@
 using Serilog;
 using Segra.Backend.App;
+using Segra.Backend.Localization;
 using Segra.Backend.Platform;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -40,6 +41,7 @@ namespace Segra.Backend.Core.Models
             return Shared.PathUtils.Normalize(Path.Combine(videos, "Segra"));
         }
 
+        private string _language = AppLocale.English;
         private string _contentFolder = DefaultContentFolder();
         private string _cacheFolder = Shared.PathUtils.Normalize(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Segra"));
         private string _resolution = "1440p";
@@ -178,6 +180,19 @@ namespace Segra.Backend.Core.Models
             else
             {
                 _resolution = "1080p";
+            }
+        }
+
+        // 界面语言（"en" 英文 / "zh-CN" 简体中文）。默认英文；未知值回退英文。
+        [JsonPropertyName("language")]
+        public string Language
+        {
+            get => _language;
+            set
+            {
+                _language = AppLocale.Normalize(value);
+                // UpdateSettings 反序列化的是一份副本；只有单例自身生效时才切换全局界面语言
+                if (ReferenceEquals(this, Instance)) AppLocale.SetLanguage(_language);
             }
         }
 

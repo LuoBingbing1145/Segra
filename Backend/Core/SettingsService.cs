@@ -1,6 +1,7 @@
 using Serilog;
 using System.Text.Json;
 using Segra.Backend.App;
+using Segra.Backend.Localization;
 using Segra.Backend.Media;
 using Segra.Backend.Shared;
 using Segra.Backend.Recorder;
@@ -250,6 +251,9 @@ namespace Segra.Backend.Core
 
                 Log.Information("Settings loaded from {0}", path);
 
+                // 应用已保存的界面语言（旧设置文件没有 language 字段时保持默认英文）
+                AppLocale.SetLanguage(Settings.Instance.Language);
+
                 // Program.Main saves once the app state is initialized
                 Settings.Instance._isBulkUpdating = false;
                 return true;
@@ -293,6 +297,14 @@ namespace Segra.Backend.Core
 
             // Begin bulk update to suppress multiple state updates
             settings.BeginBulkUpdate();
+
+            // 界面语言：赋值到单例时 Language 的 setter 会同步切换 AppLocale，紧随其后的 Settings 广播让前端立即换语言
+            if (settings.Language != updatedSettings.Language)
+            {
+                Log.Information($"Language changed from '{settings.Language}' to '{updatedSettings.Language}'");
+                settings.Language = updatedSettings.Language;
+                hasChanges = true;
+            }
 
             if (settings.ClipClearSegmentsAfterCreatingClip != updatedSettings.ClipClearSegmentsAfterCreatingClip)
             {

@@ -1,5 +1,5 @@
 import { BookmarkType, Content } from '../Models/types';
-import { t } from '../i18n';
+import { getLocale, t, type Locale } from '../i18n';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -21,33 +21,55 @@ const daysAgo = (date: Date, now: Date) => {
   );
 };
 
-// 界面固定为简体中文，日期与星期格式显式使用 zh-CN，避免系统语言为英文时出现英文月份/星期。
-export const timeFormat = new Intl.DateTimeFormat('zh-CN', { timeStyle: 'short' });
-const shortWeekdayFormat = new Intl.DateTimeFormat('zh-CN', { weekday: 'short' });
-const dayMonthFormat = new Intl.DateTimeFormat('zh-CN', { day: 'numeric', month: 'short' });
-const dayMonthYearFormat = new Intl.DateTimeFormat('zh-CN', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
+// 日期与星期格式跟随界面语言：英文用英文月份/星期与 12 小时制，简体中文用中文月份/星期与 24 小时制。
+interface DateFormats {
+  time: Intl.DateTimeFormat;
+  shortWeekday: Intl.DateTimeFormat;
+  dayMonth: Intl.DateTimeFormat;
+  dayMonthYear: Intl.DateTimeFormat;
+}
+
+const dateFormats: Record<Locale, DateFormats> = {
+  en: {
+    time: new Intl.DateTimeFormat('en-US', { timeStyle: 'short' }),
+    shortWeekday: new Intl.DateTimeFormat('en-US', { weekday: 'short' }),
+    dayMonth: new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short' }),
+    dayMonthYear: new Intl.DateTimeFormat('en-US', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }),
+  },
+  'zh-CN': {
+    time: new Intl.DateTimeFormat('zh-CN', { timeStyle: 'short' }),
+    shortWeekday: new Intl.DateTimeFormat('zh-CN', { weekday: 'short' }),
+    dayMonth: new Intl.DateTimeFormat('zh-CN', { day: 'numeric', month: 'short' }),
+    dayMonthYear: new Intl.DateTimeFormat('zh-CN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }),
+  },
+};
 
 // "昨天 22:55", "周六 21:04" or "14 Nov"
 export function formatCreatedAt(createdAt: string, now = new Date()): string {
   const date = new Date(createdAt);
   if (isNaN(date.getTime())) return '';
-  const time = timeFormat.format(date);
+  const formats = dateFormats[getLocale()];
+  const time = formats.time.format(date);
   const days = daysAgo(date, now);
   if (days <= 0) return t('misc.date.today', { time });
   if (days === 1) return t('misc.date.yesterday', { time });
   if (days < 7) {
     return t('misc.date.weekdayTime', {
-      weekday: shortWeekdayFormat.format(date),
+      weekday: formats.shortWeekday.format(date),
       time,
     });
   }
   return date.getFullYear() === now.getFullYear()
-    ? dayMonthFormat.format(date)
-    : dayMonthYearFormat.format(date);
+    ? formats.dayMonth.format(date)
+    : formats.dayMonthYear.format(date);
 }
 
 const sizeFormat = new Intl.NumberFormat(undefined, {

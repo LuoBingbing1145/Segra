@@ -1,0 +1,28 @@
+{
+  "mode": "expect",
+  "wanted": "en",
+  "results": [
+    {
+      "name": "重启后：界面文案为 en",
+      "ok": true,
+      "detail": "markers=Full Sessions/Replay Buffer/Settings seen=true noForeign=true"
+    },
+    {
+      "name": "重启后：<html lang> = en",
+      "ok": true,
+      "detail": "actual=en"
+    },
+    {
+      "name": "重启后：settings.json language = en",
+      "ok": true,
+      "detail": "actual=en"
+    },
+    {
+      "name": "重启后界面首屏(侧栏/页面)语言保持 en",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "htmlLang": "en",
+  "fileLang": "en"
+}

@@ -1,0 +1,23 @@
+{
+  "mode": "set",
+  "wanted": "en",
+  "results": [
+    {
+      "name": "切换后：界面文案为 en",
+      "ok": true,
+      "detail": "markers=Full Sessions/Replay Buffer/Settings seen=true noForeign=true"
+    },
+    {
+      "name": "切换后：<html lang> = en",
+      "ok": true,
+      "detail": "actual=en"
+    },
+    {
+      "name": "切换后：settings.json language = en",
+      "ok": true,
+      "detail": "actual=en"
+    }
+  ],
+  "htmlLang": "en",
+  "fileLang": "en"
+}

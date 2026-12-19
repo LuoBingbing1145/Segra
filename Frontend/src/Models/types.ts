@@ -349,7 +349,10 @@ export interface RunningApp {
   icon: string | null; // PNG data URL
 }
 
+export type AppLanguage = 'en' | 'zh-CN';
+
 export interface Settings {
+  language: AppLanguage; // Interface language: 'en' (default) or 'zh-CN'
   resolution: '720p' | '1080p' | '1440p' | '4K';
   frameRate: number;
   stretch4By3: boolean;
@@ -464,6 +467,7 @@ export const initialState: State = {
 };
 
 export const initialSettings: Settings = {
+  language: 'en',
   resolution: '720p',
   frameRate: 30,
   stretch4By3: true,

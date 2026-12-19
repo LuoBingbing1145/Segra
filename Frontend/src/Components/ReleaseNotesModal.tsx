@@ -7,7 +7,7 @@ import { ReleaseNote } from '../Models/WebSocketMessages';
 import { ReleaseNotesContext } from '../App';
 import { sendMessageToBackend } from '../Utils/MessageUtils';
 import Button from './Button';
-import { t } from '../i18n';
+import { getLocale, t } from '../i18n';
 
 // Scoped styles for markdown content that cannot be expressed as overrides
 const contentStyles = `
@@ -123,7 +123,7 @@ function decodeBase64(base64: string): string {
 
 function formatAbsoluteDate(isoDate: string): string {
   try {
-    return new Date(isoDate).toLocaleDateString('zh-CN', {
+    return new Date(isoDate).toLocaleDateString(getLocale(), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

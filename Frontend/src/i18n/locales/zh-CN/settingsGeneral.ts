@@ -42,6 +42,7 @@ export const settingsGeneral = {
 
   // 偏好设置
   'settings.preferences.app.title': '应用',
+  'settings.preferences.language': '语言',
   'settings.preferences.runOnStartup': '开机时启动',
   'settings.preferences.startup.off': '不启动',
   'settings.preferences.startup.minimized': '最小化启动',

@@ -17,7 +17,7 @@ import Button from './Button';
 import MergeModal from './MergeModal';
 import EmptyLibraryState from './EmptyLibraryState';
 import { useDeleteConfirmation } from '../Hooks/useDeleteConfirmation';
-import { t } from '../i18n';
+import { t, useLocale } from '../i18n';
 
 // Imports that carried no Segra metadata have no game, so they are only listed under Imported
 const isUnknownImport = (item: Content) => item.isImported && item.game === 'Unknown';
@@ -77,6 +77,8 @@ export default function ContentPage({
     [state.content, contentType],
   );
   const { games: gameSettings, airplaneMode } = useSettings();
+  // 语言变化时游戏筛选里的「导入」等显示名需要重新生成
+  const locale = useLocale();
   const [selectedGame, setSelectedGame] = useState<string>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(`${sectionId}-filters`) ?? 'null');
@@ -130,7 +132,7 @@ export default function ContentPage({
           },
         ]
       : sorted;
-  }, [contentItems, state.gameList, gameSettings, airplaneMode]);
+  }, [contentItems, state.gameList, gameSettings, airplaneMode, locale]);
 
   useEffect(() => {
     if (selectedGame !== ALL_GAMES && !gameOptions.some((g) => g.key === selectedGame)) {

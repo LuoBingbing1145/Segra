@@ -100,7 +100,8 @@ namespace Segra.Backend.Media
         public const int AVERROR_HTTP_OTHER_4XX = -(0xF8 | ('4' << 8) | ('X' << 16) | ('X' << 24));
         public const int AVERROR_HTTP_SERVER_ERROR = -(0xF8 | ('5' << 8) | ('X' << 16) | ('X' << 24));
 
-        private const string BugReportSuffix = MediaStrings.BugReportSuffix;
+        // 文案随界面语言变化，不能再用 const；保持只读语义供下方错误描述拼接
+        private static string BugReportSuffix => MediaStrings.BugReportSuffix;
 
         public static (string Message, bool LikelyBug) Describe(int exitCode)
         {

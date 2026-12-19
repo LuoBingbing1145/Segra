@@ -10,6 +10,7 @@ import {
 import { Settings, initialSettings } from '../Models/types';
 import { useWebSocketContext } from './WebSocketContext';
 import { sendMessageToBackend } from '../Utils/MessageUtils';
+import { setLocale } from '../i18n';
 
 export const SETTINGS_STORAGE_KEY = 'segra.settings.v1';
 
@@ -55,8 +56,19 @@ export function SettingsProvider({ children }: SettingsProviderProps) {
     }
   };
 
-  const [settings, setSettings] = useState<Settings>(() => loadCachedSettings() ?? initialSettings);
+  const [settings, setSettings] = useState<Settings>(() => {
+    const initial = loadCachedSettings() ?? initialSettings;
+    // 首帧渲染前先应用缓存设置里的语言，避免启动时先闪一下默认英文/中文
+    setLocale(initial.language);
+    return initial;
+  });
   useWebSocketContext();
+
+  // settings.language 是界面语言的唯一来源：缓存初始化、用户切换与后端广播的 Settings 都会同步到这里。
+  // setLocale 会通知订阅的组件（App 根组件）重新渲染，界面文案即时切换，无需重启。
+  useEffect(() => {
+    setLocale(settings.language);
+  }, [settings.language]);
 
   const pendingBackendUpdateRef = useRef<Settings | null>(null);
 

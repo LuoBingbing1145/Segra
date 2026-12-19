@@ -5,7 +5,7 @@ import { Content, ContentType } from '../Models/types';
 import { useAppState } from '../Context/AppStateContext';
 import { contentTypeToFolderName } from '../Utils/FileUtils';
 import Button from './Button';
-import { t, TranslationKey } from '../i18n';
+import { getLocale, t, TranslationKey } from '../i18n';
 
 interface MergeModalProps {
   items: Content[];
@@ -105,7 +105,7 @@ export default function MergeModal({ items, slow, onMerge, onClose }: MergeModal
               <div className="min-w-0 flex-1">
                 <div className="truncate text-gray-200">{item.title || item.game}</div>
                 <div className="truncate text-xs text-gray-400">
-                  {new Date(item.createdAt).toLocaleString('zh-CN', {
+                  {new Date(item.createdAt).toLocaleString(getLocale(), {
                     dateStyle: 'medium',
                     timeStyle: 'short',
                   })}

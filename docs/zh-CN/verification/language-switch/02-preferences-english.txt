@@ -1,0 +1,219 @@
+Full Sessions
+Replay Buffer
+Clips
+Highlights
+Settings
+Record Display
+Settings
+Account
+Recording
+Clips
+Storage
+Games
+Preferences
+Advanced
+ACCOUNT
+Sign In
+Continue with Discord
+Or Use Email
+Email
+Password
+Sign In with Email
+
+Don't have an account? Create one
+
+RECORDING
+Capture Mode
+Session Recording
+
+Records each game from launch to close as one video. Uses disk space.
+
+Replay Buffer
+
+Keeps the last 30 sec of gameplay in memory so you can save it as a clip. Uses RAM.
+
+Hybrid (Session + Buffer)
+
+Records each game as one video and lets you save the last 30 sec as a clip. Uses RAM and disk space.
+
+Always-on Replay Buffer
+Keeps a replay buffer of your display running when no game is recording. Press F10 to save the last 30 sec as a clip.
+Discard Sessions Without Bookmarks
+Deletes a session recording when it ends unless you added a bookmark with the hotkey. Kills and other automatic bookmarks don't count.
+Split Sessions Into Matches
+Saves each match as its own session and deletes the time in menus between matches.
+Hotkeys
+Save Replay Buffer
+F10
+Create Bookmark
+F8
+Start / Stop Recording
+Records the focused game, or your display if no game is focused. Stops any active recording.
+F9
+Toggle Recording Preview
+F11
+Video Settings
+Low Quality
+720p • 30fps
+Standard
+1080p • 60fps
+High Quality
+1080p • 60fps
+Custom
+Manual config
+Buffer Duration
+sec
+Buffer Maximum Size
+MB
+Clear Buffer After Saving
+Each saved clip only contains footage since the last save. Turn off to always save the full buffer duration.
+Monitor Selection
+Automatic
+Used for manual recordings and the always-on replay buffer.
+Stretch 4:3 to 16:9
+Games running at a 4:3 resolution fill the whole video instead of getting black bars.
+Audio
+Input Devices
+Default Device
+100%
+XIBERIA K03S (Default)
+EDIFIER M25
+Steam Streaming Microphone
+Output Devices
+Default Device
+100%
+XIBERIA K03S (Default)
+AMD High Definition Audio Device
+EDIFIER M25
+Steam Streaming Microphone
+Steam Streaming Speakers
+What to Record
+Everything
+All sound from the selected output devices, including music and voice chat.
+Game Only
+Only the game's own sound.
+Game and Voice Chat
+The game plus Discord and TeamSpeak.
+Separate Audio Tracks
+Saves each audio source as its own track, next to the full mix.
+Webcam
+Record Webcam
+BETA
+Records your camera as a separate layer. Move, resize or hide it in the editor, and clips include it while it is shown.
+CLIPS
+Clip Settings
+Low Quality
+Fast • 30fps
+Standard
+Balanced • 60fps
+High Quality
+Quality • 60fps
+Custom
+Manual config
+Highlights
+Enable Highlights
+Adds Create Highlight to full sessions, which joins your kills and goals into one video.
+Auto-Generate Highlights After Recording
+Creates the highlight automatically when a recording with kills or goals ends.
+Before Highlight
+sec
+After Highlight
+sec
+STORAGE
+Storage Settings
+Recording Path
+Browse
+Cache Path
+Browse
+Storage Limit
+GB
+Unlimited
+Older sessions and replay buffers are deleted to stay under the limit.
+Delete Videos After
+Never
+Videos are kept until you delete them or the storage limit is reached.
+Storage Usage
+16.0 GB of 100 GB limit
+·
+16%
+Other
+16.0 GB
+Free in limit
+84.0 GB
+Drive C: 833 GB used of 930 GB
+97.2 GB free
+Save Recordings in Game Folders
+Puts each recording in a folder named after the game. Changing this moves your existing recordings.
+Exclude Clips and Highlights From Storage Limit
+Clips and highlights are never deleted to free up space. When on, only sessions and replay buffers count toward the limit.
+Delete Original After Compression
+Removes the full-size video once its compressed copy is saved.
+GAMES
+Game Recording & Overrides
+
+Games you record show up here automatically. Pick one to change its recording settings or whether it gets recorded. Add a game below only if Segra doesn't record it on its own.
+
+Auto-Record Games
+Automatically start recording when a game launches. Games set to Always and manual recordings are unaffected.
+Add a Game
+Add Custom Game
+No games yet. Games you record show up here, or search for one above.
+Game Integrations
+
+Enable automatic event detection for supported games. When enabled, Segra will automatically bookmark kills, goals, and other events during gameplay.
+
+Beta
+PREFERENCES
+App
+Language
+English
+Run on Startup
+Don't Start
+Close Button
+Minimize to Tray
+Sound Effects Volume
+Discord Rich Presence
+Shows the game you are recording on your Discord profile. It is one way to support Segra, since friends who see it can find the app.
+Interface
+Show Game Covers
+Shows cover art on the recording card and the game integration cards.
+Show Session Being Recorded
+Shows the session being recorded first in Full Sessions so you can watch and clip it before the recording stops.
+Show Audio Waveform
+Draws the audio waveform along the video editor timeline.
+Show Bookmarks in Fullscreen
+Shows bookmarks above the seek bar in the fullscreen video player.
+Show New Badge
+Marks sessions and replays from the last hour that you haven't opened yet with aNEWbadge.
+Confirm Before Deleting
+Asks before videos, recovered recordings or game paths are deleted.
+Show Clip Tools on Clips and Highlights
+Shows the Create Clip and Add Segment buttons when watching a clip or highlight.
+Show Previous and Next Video
+Shows the  and  buttons in the video player to go to the previous or next video in the list.
+Sidebar Menu
+
+Drag to reorder. Pick which page opens on launch. Hide items you don't use.
+
+Full Sessions
+Replay Buffer
+Clips
+Highlights
+Settings
+ADVANCED
+Updates
+Update Channel
+Stable
+OBS Version
+Automatic
+Check for Updates
+View Release Notes
+Show release notes
+Opens what's new after Segra updates.
+Online Features
+Airplane Mode
+Signs you out and hides uploading and sharing.
+Docs
+Discord
+Logs
+Segra v2.0.3

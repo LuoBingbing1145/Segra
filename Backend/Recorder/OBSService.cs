@@ -1254,7 +1254,7 @@ namespace Segra.Backend.Recorder
             List<StorageService.FullDrive> fullDrives = StorageService.GetFullDrives();
             if (!alwaysOn && fullDrives.Count > 0)
             {
-                string drivesText = string.Join("；", fullDrives.Select(d => ObsStrings.DriveFreeSpace(d.Label, d.Root.TrimEnd('\\'), d.FreeGb)));
+                string drivesText = string.Join(AppLocale.IsSimplifiedChinese ? "；" : "; ", fullDrives.Select(d => ObsStrings.DriveFreeSpace(d.Label, d.Root.TrimEnd('\\'), d.FreeGb)));
                 Log.Error($"Cannot start recording, drive(s) below {StorageService.MinimumSystemFreeSpaceBytes / StorageService.BYTES_PER_GB} GB free: {drivesText}");
                 // Stop the game detection polling loop from retrying until the user switches foreground window
                 GameDetectionService.PreventRetryRecording = true;

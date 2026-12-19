@@ -34,6 +34,7 @@ import MigrationOverlay from './Components/MigrationOverlay';
 import SetupProfileModal from './Components/SetupProfileModal';
 import { useAuth } from './Hooks/useAuth';
 import { useProfile } from './Hooks/useUserProfile';
+import { useLocale } from './i18n';
 
 // Create a context for release notes that can be accessed globally
 export const ReleaseNotesContext = createContext<{
@@ -45,6 +46,9 @@ export const ReleaseNotesContext = createContext<{
 });
 
 function App() {
+  // 订阅界面语言：切换后整棵界面树立即重新渲染，所有 t() 文案即时换成新语言
+  useLocale();
+
   useEffect(() => {
     themeChange(false);
   }, []);
